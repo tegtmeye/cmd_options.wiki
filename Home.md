@@ -12,33 +12,44 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 1. Do one of two things:
    1. Drop the cmd_options.h file into your project
    1. Install the header file in the standard auto tool fashion and make sure your include path references this location. If you need boost and it is installed in a non-standard location, add the option`--with-boost=DIR` to `./configure` where `DIR` is the correct path to your boost installation.
-```
+```Shell
 ./configure --prefix=/path/to/installation/dir
 make
 make install
 ```
 3. In your code, create an `options_group` that describes how you want the options to be parsed. This is simply a `std::vector` of `option_descriptions`---one for each option or operand. Function's assist in the creation for the most common use cases. The following accepts: `--foo (or -f) -b <arg> -i [arg] operand`.
 
-```
+```c++
 namespace co = cmd_options;
 
-co::option_group grp{
-  co::make_option("foo,f","Description of this no-arg option"), // accepts --foo and -f
+co::option_group gap{
+  // accepts --foo and -f without an argument
+  co::make_option("foo,f","Description of this no-arg option"), 
+
+  // accepts -b <arg> The mapped value is a string
   co::make_option(",b",co::value<std::string>(),
-    "Description of option that requires a string argument"), // accepts -b <arg>
+    "Description of option that requires a string argument"), 
+
+  // accepts -i <arg> or -i The mapped value is an int with default 42
   co::make_option(",i",co::value<int>().implicit(42),
-    "Description of option with an optional integer argument"), // accepts -i <arg> or -i with default 42
-  co::make_operand("Description of this operand that takes a string", co::value<std::string>())
+    "Description of option with an optional integer argument"), 
+
+  // accepts an operand in any position. The mapped value is a string
+  co::make_operand("Description of this operand that takes a string", 
+    co::value<std::string>())
 };
 ```
 
 4. Once the option group has been created, simply pass it to the parse function along with the array of strings to parse. If no errors exist, the result will be returned in a std::multimap<key_string,{boost-or-std}::any>. For convenience this has been typedefed to `variable_map` which you can use if you want to. The results can be examined using standard std::multimap access.
 
-```
+```c++
 namespace co = cmd_options;
 
 co::option_group grp{...};
+
+// parse the options and put into the variable map
 co::variable_map vm = co::parse_options(argc,argv,grp);
+
 if(vm.count("foo"))
   std::cout << "--foo or -f was given\n";
 ```
