@@ -52,6 +52,13 @@ co::variable_map vm = co::parse_options(argc,argv,grp);
 
 if(vm.count("foo"))
   std::cout << "--foo or -f was given\n";
+
+int i = 0;
+auto range = vm.equal_range("i");
+if(range.first != range.second) {
+  // get first occurrence of "i"
+  i = co::any_cast<int>(range.first);
+}
 ```
 
 The library provides much more functionality to include strict POSIX or GNU-style argument syntax, constraints on the number of argument or operands, option and operand mutual inclusion and exclusion, implied options and operands (i.e. if --foo implies --bar). Additionally, a low-level API is exposed that allows significant customization of option and operand handling while still integrating into the standard interface.
