@@ -114,6 +114,6 @@ This example source can be found under [examples/impatient.cc](https://github.co
 
 A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. The EZ interface uses GNU extended option processing by default. Additionally, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given. In the EZ interface, the long name is the mapped key in the variable map if it exists, otherwise it is the short name. Notice that by default the mapped key for an operand is the empty string.
 
-If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [parse and conversion error handling.](Error Handling)
+If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
 
 The library provides much more functionality to include strict POSIX or GNU-style argument syntax, constraints on the number of argument or operands, option and operand mutual inclusion and exclusion, implied options and operands (i.e. if --foo implies --bar). Additionally, a low-level API is exposed that allows significant customization of option and operand handling while still integrating into the standard interface.
