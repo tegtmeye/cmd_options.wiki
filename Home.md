@@ -17,48 +17,101 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 make
 make install
 ```
-3. In your code, create an `options_group` that describes how you want the options to be parsed. This is simply a `std::vector` of `option_descriptions`---one for each option or operand. Function's assist in the creation for the most common use cases. The following accepts: `--foo (or -f) -b <arg> -i [arg] operand`.
+3. In your code, create an `options_group` that describes how you want the options to be parsed. This is simply a `std::vector` of `option_descriptions`---one for each option or operand. Function's assist in the creation for the most common use cases. The following accepts any number of: `--foo (or -f) -b <arg> -i [arg] operand`.
 
 ```c++
 namespace co = cmd_options;
 
-co::option_group gap{
-  // accepts --foo and -f without an argument
-  co::make_option("foo,f","Description of this no-arg option"), 
+  namespace co = cmd_options;
 
-  // accepts -b <arg> The mapped value is a string
-  co::make_option(",b",co::value<std::string>(),
-    "Description of option that requires a string argument"), 
+  co::options_group grp{
+    // accepts --foo and -f without an argument
+    co::make_option("foo,f","Description of this no-arg option"),
 
-  // accepts -i <arg> or -i The mapped value is an int with default 42
-  co::make_option(",i",co::value<int>().implicit(42),
-    "Description of option with an optional integer argument"), 
+    // accepts -b <arg> The mapped value is a string
+    co::make_option(",b",co::value<std::string>(),
+      "Description of option that requires a string argument"),
 
-  // accepts an operand in any position. The mapped value is a string
-  co::make_operand("Description of this operand that takes a string", 
-    co::value<std::string>())
-};
+    // accepts -i <arg> or -i The mapped value is an int with default 42
+    co::make_option(",i",co::value<int>().implicit(42),
+      "Description of option with an optional integer argument"),
+
+    // accepts an operand in any position. The mapped value is a string
+    co::make_operand("Description of this operand that takes a string",
+      co::value<std::string>())
+  };
 ```
 
-4. Once the option group has been created, simply pass it to the parse function along with the array of strings to parse. If no errors exist, the result will be returned in a std::multimap<key_string,{boost-or-std}::any>. For convenience this has been typedefed to `variable_map` which you can use if you want to. The results can be examined using standard std::multimap access.
+4. Once the option group has been created, simply pass it to the `parse_arguments` function along with an iterator to the first and last arguments to parse. If parsing the program options passed in to `main` remember that the first argument is the program name. If no errors exist, the result will be returned in a std::multimap<key_string,{boost-or-std}::any>. For convenience this has been typedefed to `variable_map` which you can use if you want to. The results can be examined using standard std::multimap access.
 
 ```c++
-namespace co = cmd_options;
+int main (int argc, char *argv[])
+{
+  namespace co = cmd_options;
 
-co::option_group grp{...};
+  co::option_group grp{...};
 
-// parse the options and put into the variable map
-co::variable_map vm = co::parse_options(argc,argv,grp);
+  // parse the options and put into the variable map. Don't forget that
+  // the first argument (argv[0]) is the program name!
+  co::variable_map vm = co::parse_arguments(argv+1,argv+argc,grp);
 
-if(vm.count("foo"))
-  std::cout << "--foo or -f was given\n";
+  std::size_t foo_n = vm.count("foo");
+  if(foo_n)
+    std::cout << "--foo or -f was given " << foo_n << " times\n";
 
-int i = 0;
-auto range = vm.equal_range("i");
-if(range.first != range.second) {
-  // get first occurrence of "i"
-  i = co::any_cast<int>(range.first);
+  auto brange = vm.equal_range("b");
+  if(brange.first != brange.second)
+    std::cout << "-b has given values:\n";
+  else
+    std::cout << "-b was not provided\n";
+  for (auto i = brange.first; i != brange.second; ++i) {
+    std::cout << "  " << i->first << ": "
+      << co::any_cast<std::string>(i->second) << '\n';
+  }
+
+  auto irange = vm.equal_range("i");
+  if(irange.first != irange.second)
+    std::cout << "-i has given values:\n";
+  else
+    std::cout << "-i was not provided\n";
+  for (auto i = irange.first; i != irange.second; ++i)
+    std::cout << "  " << i->first << ": "
+      << co::any_cast<int>(i->second) << '\n';
+
+  auto orange = vm.equal_range("");
+  if(orange.first != orange.second)
+    std::cout << "Operands have values:\n";
+  else
+    std::cout << "An operand was not provided\n";
+  for (auto i = orange.first; i != orange.second; ++i)
+    std::cout << "  " << i->first << ": "
+      << co::any_cast<std::string>(i->second) << '\n';
+  
+  return 0;
 }
 ```
+
+Building and executing with the following arguments yields:
+
+```
+> ./impatient --foo -b arg -i -i 99 -i -i 77 op1 op3 op2
+
+--foo or -f was given 1 times
+-b has given values:
+  b: arg
+-i has given values:
+  i: 42
+  i: 99
+  i: 42
+  i: 77
+Operands have values:
+  : op1
+  : op3
+  : op2
+```
+
+This example source can be found under [examples/impatient.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/impatient.cc)
+
+A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. The EZ interface uses GNU extended option processing by default. Additionally, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given. In the EZ interface, the long name is the mapped key in the variable map if it exists, otherwise it is the short name. Notice that by default the mapped key for an operand is the empty string.
 
 The library provides much more functionality to include strict POSIX or GNU-style argument syntax, constraints on the number of argument or operands, option and operand mutual inclusion and exclusion, implied options and operands (i.e. if --foo implies --bar). Additionally, a low-level API is exposed that allows significant customization of option and operand handling while still integrating into the standard interface.
