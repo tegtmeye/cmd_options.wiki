@@ -1,6 +1,6 @@
 # Table of Contents
-* [Getting Started](Home)
-* [EZ Interface](EZ-Interface)
-* [Advanced Interface](Advanced-Interface)
-* [Error handling.](Error-Handling)
-* [Examples](Examples)
+1. [Getting Started](Home)
+1. [EZ Interface](EZ-Interface)
+1. [Advanced Interface](Advanced-Interface)
+1. [Error handling.](Error-Handling)
+1. [Examples](Examples)
