@@ -17,7 +17,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 make
 make install
 ```
-3. In your code, create an `options_group` that describes how you want the options to be parsed. This is simply a `std::vector` of `option_descriptions`---one for each option or operand. Function's assist in the creation for the most common use cases. The following accepts any number of: `--foo (or -f) -b <arg> -i [arg] operand`.
+3. In your code, create an `options_group` that describes how you want the options to be parsed. This is simply a `std::vector` of `option_descriptions`---one for each option or operand. Functions assist in the creation for the most common use cases. The following accepts any number of: `--foo (or -f) -b <arg> -i [arg] operand`.
 
 ```c++
 namespace co = cmd_options;
