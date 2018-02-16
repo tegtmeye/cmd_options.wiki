@@ -20,6 +20,6 @@ For both interfaces, basic use comes down to the following steps:
 1. Build an array of descriptors (`option_description`) where each describe a specific type of option or operand handling.
 1. Provide the array of descriptors and an array of tokens to be evaluated to the parse function which returns a std::multimap of key-value pairs of the parsed tokens.
 
-The EZ Interface provides the most common POSIX and GNU-style argument handling. That is, if you simply want to parse the `argv` array provided to `main` using standard POSIX or GNU long-option syntax, then the EZ interface will probably meet your needs. If you need non-standard syntax or custom handling, you can drop down into the Advanced Interface as needed to supplement, customize, or completely replace the EZ interface.
+The [EZ Interface](EZ-Interface) provides the most common POSIX and GNU-style argument handling. That is, if you simply want to parse the `argv` array provided to `main` using standard POSIX or GNU long-option syntax, then the EZ interface will probably meet your needs. If you need non-standard syntax or custom handling, you can drop down into the [Advanced Interface](Advanced-Interface) as needed to supplement, customize, or completely replace the EZ interface.
 
 ## Design Philosophy
