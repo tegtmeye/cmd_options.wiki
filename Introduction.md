@@ -10,7 +10,7 @@ For the purposes of this document, definitions and notation will follow that of 
 utility_name -f -b arg operand
 ```
 
-* **Option:** A string starting with option prefix, a single `-` in the case of POSIX, a double `--` in the case of GNU extended options that may or may not take an argument. If an option does not take an argument, it is often referred to as a "flag". If it does take an argument, then it is sometimes referred to as an "option-argument". In the above example, the `-f` and `-b` are options.
+* **Option:** A string starting with option prefix, a single `-` in the case of POSIX, a double `--` in the case of GNU extended options. An option may or may not take an argument. If an option does not take an argument, it is often referred to as a "flag". If it does take an argument, then it is sometimes referred to as an "option-argument". In the above example, the `-f` and `-b` are options.
 * **Flag:** An option that strictly does not take an argument. Flags are typically used as boolean or inclusionary/exclusionary settings. For example, `-v` may mean "be verbose" in the output whereas not setting the options means "do not be verbose". Although some options may allow the argument to be optional, for the purposes of this document, optional arguments are defined as "option-arguments". In the above example, the `-f` would be considered a flag.
 * **Option-argument:** An option that strictly or optionally takes an argument. In the above example, the `-b` with the argument `arg` are both considered as a single option-argument.
 * **Operand:** Any string not considered an option.
