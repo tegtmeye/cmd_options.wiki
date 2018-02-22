@@ -6,7 +6,7 @@ First and foremost, the EZ Interface is a simple wrapper around the [Advanced In
 
 1. **_Option and operand formatting:_** Using the EZ Interface automatically outputs fully formatted help-style strings for all options built on fundamental types. If using your own type, simply overload `operator<<(std::stream &out, your_type)` to gain support. Formatting provides basic, but not full, unicode support as well. See [Unicode Support](Unicode-Support) for more information.
 
-All code lives in the namespace `cmd_options` or `co` for short. That is: 
+All code lives in the namespace `cmd_options`. Here it is abbreviated to `co`. That is: 
 
 ```C++
 namespace co = cmd_options;
