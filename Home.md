@@ -129,3 +129,5 @@ A few items of note: since no constraint on the number of occurrences was given,
 If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
 
 The library provides much more functionality to include strict POSIX or GNU-style argument syntax, constraints on the number of argument or operands, option and operand mutual inclusion and exclusion, implied options and operands (i.e. if --foo implies --bar). Additionally, a low-level API is exposed that allows significant customization of option and operand handling while still integrating into the standard interface.
+
+[Next: Introduction](Introduction)
