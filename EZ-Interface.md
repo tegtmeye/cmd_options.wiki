@@ -99,7 +99,7 @@ Where:
    // given '--baz ...'
    vm = co::parse_arguments(...desc3...); // OK value is 42
 
-   // given '--bar 99 ...'
+   // given '--baz 99 ...'
    vm = co::parse_arguments(...desc3...); // OK value is 99
    ```
 
