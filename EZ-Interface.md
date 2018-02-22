@@ -1,4 +1,4 @@
-First and foremost, the EZ Interface is a simple wrapper around the [Advanced Interface](Advanced Interface) so any feature that you like or dislike can be modified as necessary to achieve your goals. The interface is broken down into several parts:
+First and foremost, the EZ Interface is a simple wrapper around the [Advanced Interface](Advanced-Interface) so any feature that you like or dislike can be modified as necessary to achieve your goals. The interface is broken down into several parts:
 
 1. **_Option and operand creation:_** Each of the supported types of options and operands are created via a free function with reasonable defaults.
 
@@ -11,6 +11,12 @@ All code lives in the namespace `cmd_options` or `co` for short. That is:
 ```C++
 namespace co = cmd_options;
 ```
+
+The general sequence of events are:
+
+1. Specify one or more option and operands in `co::option_description` objects and place them into a `co::options_group` (typedef'ed as a `std::vector<co::options_group>`. See [Creating Options and Operands](#creating-options-and-operands).
+1. Provide the `co::options_group` and the given arguments to be parsed to the parse function `co::parse_arguments`. The return value is a `co::variable_map`.
+2. Query the `co::variable_map` (typedef'ed as a `std::multimap<std::string,co::any>`) to determine what was parsed. The keys of the `co::variable_map` are the option names or the empty string for operands. The mapped values are `co::any` objects holding the value of the option or operand or a default-constructed `co::any` if the argument was optional.
 
 ## Creating Options and Operands
 
@@ -35,7 +41,7 @@ Making an option has the general form:
 
 Where:
 
-* **opt_spec** is a character string of the form: `long_opt,short_opt`. Meaning accept `--long_opt` or `-short_opt`. The `long_opt` specifier can be a character sequence of any length or value other than the _delimiter_ which by default is the ASCII comma. The `short_opt` must be a single character. Either may be omitted but at least one must be present. If the option was given during parsing, the `long_opt` without the `--` prefix is the key in the returned `co::variable_map` (which is simply a `std::multimap`) if both a long or short option is specified. If only a short option was specified, then it is the key in the `co::variable_map`.
+* **opt_spec** is a character string of the form: `long_opt,short_opt`. Meaning, accept `--long_opt` or `-short_opt`. The `long_opt` specifier can be a character sequence of any length or value other than the _delimiter_ which by default is the ASCII comma. The `short_opt` must be a single character. Either may be omitted but at least one must be present. If the option was given during parsing, the `long_opt` without the `--` prefix is the key in the returned `co::variable_map` (which is simply a `std::multimap`) if both a long or short option is specified. If only a short option was specified, then the `short_opt` is the key in the `co::variable_map`.
 
    For example, the following accepts either `--foo` or `-f`.
 
@@ -52,7 +58,7 @@ Where:
    std::size_t n_foo = vm.count("foo"); // returns 1
    ```
 
-* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the string should be converted to. Support for all fundamental types is included. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` (which is simply a `std::multimap)` embedded in an instance of `co::any` (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17). The `co::value` interface is:
+* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` (which is simply a `std::multimap)` embedded in an instance of `co::any` (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17). The `co::value` interface is:
 
    ```C++
    template<typename T>
@@ -63,7 +69,7 @@ Where:
    };
    ```
 
-   If `value` is missing then the options strictly does not accept an argument. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. If `value` is provided, then an argument is optional if an implicit value is set, otherwise the argument is required. If an argument is optional and not parsed, the value stored in the mapped `co::any` is the specified implicit value.
+   If `value` is missing then the option strictly does not accept an argument. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. If `value` is provided, then an argument is optional if an implicit value is set, otherwise the argument is required. If an argument is optional and not parsed, the value stored in the mapped `co::any` is the specified implicit value.
 
 For example:
 
