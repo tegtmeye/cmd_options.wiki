@@ -9,9 +9,86 @@ First and foremost, the EZ Interface is a simple wrapper around the [Advanced In
 All code lives in the namespace `cmd_options` or `co` for short. That is: 
 
 ```C++
-namespace co = cmd_options
+namespace co = cmd_options;
 ```
 
 ## Creating Options and Operands
 
-An option or operand description is simply an properly-outfitted `option_description` structure. You can create a default `option_description` and use it to parse command arguments but it will not do anything. That is, it will not participate in the parsing. 
+An option or operand description is simply an properly-outfitted `option_description` structure. You can create a default `option_description` and use it to parse command arguments but it will not do anything. That is, it will not participate in the parsing. You can create any number of options or operands but there are no checks to ensure they do not conflict. Option descriptions are evaluated in-order before operand descriptions so make sure that one does not override or hide another unless that is what you want. For example:
+
+```C++
+co::option_description desc1 = ... // assume looks for --foo integer_arg
+co::option_description desc2 = ... // assume looks for --foo string_arg
+```
+
+If `desc1` appears before `desc2` in the options group given to the parse function, argument conversion will _always_ be attempted to a integer type, possibly failing if the conversion fails.
+
+The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option or operand can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Thus, the free functions have the general syntax:
+
+  `make_[hidden]_{option,operand}(...)`
+
+### Options
+
+Making an option has the general form:
+
+  `make_[hidden]_option(opt_spec,[value],ext_desc,[constraints],[delim]);`
+
+Where:
+
+* **opt_spec** is a character string of the form: `long_opt,short_opt`. Meaning accept `--long_opt` or `-short_opt`. The `long_opt` specifier can be a character sequence of any length or value other than the _delimiter_ which by default is the ASCII comma. The `short_opt` must be a single character. Either may be omitted but at least one must be present. If the option was given during parsing, the `long_opt` without the `--` prefix is the key in the returned `co::variable_map` (which is simply a `std::multimap`) if both a long or short option is specified. If only a short option was specified, then it is the key in the `co::variable_map`.
+
+   For example, the following accepts either `--foo` or `-f`.
+
+   ```C++
+   co::option_description desc = co::make_option("foo,f",...);
+   ```
+
+   After parsing, the key is the long option. For example:
+
+   ```C++
+   // given '--foo ...'
+   co::variable_map vm = co::parse_arguments(...);
+
+   std::size_t n_foo = vm.count("foo"); // returns 1
+   ```
+
+* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the string should be converted to. Support for all fundamental types is included. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` (which is simply a `std::multimap)` embedded in an instance of `co::any` (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17). The `co::value` interface is:
+
+   ```C++
+   template<typename T>
+   struct value {
+     typedef T value_type;
+
+     value<T> & implicit(const T &val);
+   };
+   ```
+
+   If `value` is missing then the options strictly does not accept an argument. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. If `value` is provided, then an argument is optional if an implicit value is set, otherwise the argument is required. If an argument is optional and not parsed, the value stored in the mapped `co::any` is the specified implicit value.
+
+For example:
+
+   ```C++
+   co::option_description desc1 = co::make_option("foo,f",...); // no co::value
+   co::option_description desc2 = co::make_option("bar,b",co::value<int>()); // arg required
+   co::option_description desc2 = co::make_option("bar,b",co::value<int>().implicit(42)); // arg optional
+   ```
+
+   The option `--foo` or `-f` strictly does not take a argument whereas `--bar` or `-b` _requires_ an argument. That is:
+
+   ```C++
+   co::variable_map vm;
+
+   // given '--foo ...'
+   vm = co::parse_arguments(...desc1...); // OK
+
+   // given '--foo arg ...'
+   vm = co::parse_arguments(...desc1...); // throws error
+
+   // given '--bar ...'
+   vm = co::parse_arguments(...desc2...); // throws error
+
+   // given '--bar arg ...'
+   vm = co::parse_arguments(...desc2...); // OK
+   ```
+
+   And:
