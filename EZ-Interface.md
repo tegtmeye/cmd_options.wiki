@@ -35,9 +35,10 @@ The EZ Interface uses free-functions to create an `option_description` with the 
 
 ### Options
 
-Making an option has the general form:
+Making an option has one of two general forms:
 
-  `make_[hidden]_option(opt_spec,[value],ext_desc,[constraints],[delim]);`
+* `make_option(opt_spec,[value],ext_desc,[constraints],[delim]);`
+* `make_hidden_option(opt_spec,[value],[constraints],[delim]);`
 
 Where:
 
@@ -103,3 +104,82 @@ Where:
    vm = co::parse_arguments(...desc3...); // OK value is 99
    ```
 
+* **ext_desc** If not a hidden option, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
+
+* **constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
+
+   ```C++
+   struct constrain {
+     constraint & occurrences(std::size_t n);
+     constraint & occurrences(std::size_t n, std::size_t m);
+     constraint & mutually_exclusive(const std::vector<std::string> &mapped_key_vec);
+     constraint & mutually_inclusive(const std::vector<std::string> &mapped_key_vec);
+     constraint & at_position(int n);
+     constraint & at_argument(int n);
+   };
+   ```
+
+   Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown if exactly `n` or between `n` and `m` occurrences of the option are seen. For example:
+
+   ```C++
+   co::option_description desc1 = co::make_option("foo,f",
+     co::constrain().occurrences(2)); // exactly 2 occurrences of --foo
+   co::option_description desc2 = co::make_option("foo,f",
+     co::constrain().occurrences(3,4)); // exactly 3 or 4 occurrences of --foo
+   ```
+
+   Setting `mutually_exclusive` or `mutually_inclusive` to a list of the `co::variable_map` keys causes an error if those keys are present or not-present with this option in the `co::variable_map`. For example:
+
+   ```C++
+   co::option_description desc1 = co::make_option("foo,f",
+     co::constrain().mutually_exclusive({"bar"})); // error if --foo is given with --bar
+   co::option_description desc2 = co::make_option("foo,f",
+     co::constrain().mutually_inclusive({"baz"})); // error if --foo is NOT given with --baz
+   ```
+
+   Setting `at_position` specifies where the options is allowed to be specified in the option sequence. This behavior is not very typical. Position in this context is a counter that starts at zero and increases by one for every occurrence of _any_ option. For example:
+
+   ```C++
+   co::option_description desc = co::make_option("foo,f",
+     co::constrain().at_position(3)); 
+
+   co::variable_map vm;
+
+   // given '--foo ...'
+   vm = co::parse_arguments(...desc...); // error
+
+   // given '--foo --bar --baz...'
+   vm = co::parse_arguments(...desc...); // error
+
+   // given '--baz --bar --foo...'
+   vm = co::parse_arguments(...desc...); // OK
+   ```
+
+   Setting `at_argument` specifies where the options is allowed to be specified in the argument sequence. This behavior is not very typical. Position in this context is a counter that starts at zero and increases by one for every occurrence of _either_ an option or an operand. For example:
+
+   ```C++
+   co::option_description desc = co::make_option("foo,f",
+     co::constrain().at_argument(3)); 
+
+   co::variable_map vm;
+
+   // given '--foo ...'
+   vm = co::parse_arguments(...desc...); // error
+
+   // given '_operand_ --bar --baz...'
+   vm = co::parse_arguments(...desc...); // OK
+
+   // given '--baz _operand_ --foo...'
+   vm = co::parse_arguments(...desc...); // OK
+   ```
+
+* **delim** If provided, it is a single character that is used instead of the ASCII comma when decomposing the `opt_spec`. This behavior is not very typical but is useful if a valid key contains the default comma character. For example:
+
+   ```C++
+   co::option_description desc = co::make_option("W,all|a",'|');
+
+   co::variable_map vm;
+
+   // given '--W,all ...' or '-a'
+   vm = co::parse_arguments(...desc...); // OK
+   ```
