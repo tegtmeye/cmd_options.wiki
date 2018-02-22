@@ -41,14 +41,14 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
    };
    ```
 
-4. Once the option group has been created, simply pass it to the `parse_arguments` function along with an iterator to the first and last arguments to parse. If parsing the program options passed in to `main` remember that the first argument is the program name. If no errors exist, the result will be returned in a std::multimap<key_string,{boost-or-std}::any>. For convenience this has been typedefed to `variable_map` which you can use if you want to. The results can be examined using standard std::multimap access.
+4. Once the option group has been created, simply pass it to the `parse_arguments` function along with an iterator to the first and last arguments to parse. If parsing the program options passed in to `main` remember that the first argument is the program name. If no errors exist, the result will be returned in a `std::multimap<key_string,{boost-or-std}::any>`. For convenience this has been typedefed to `variable_map` which you can use if you want to. The results can be examined using standard std::multimap access.
 
    ```c++
    int main (int argc, char *argv[])
    {
      namespace co = cmd_options;
 
-     co::option_group grp{...};
+     co::option_group grp{...}; // as above
 
      // parse the options and put into the variable map. Don't forget that
      // the first argument (argv[0]) is the program name!
