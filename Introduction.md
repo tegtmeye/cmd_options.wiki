@@ -49,3 +49,5 @@ The [EZ Interface](EZ-Interface) provides the most common POSIX and GNU-style ar
    1. Reduces complexity. Deep or complex class hierarchies that hit all of the buzzwords du jour may satisfy OOP design critics but ultimately any advantages needs to be weighed against the overall code bloat and maintenance burden. There are very few "gold stars" given for a work of art OOP design. A design is much more likely to receive criticism for extra classes, boilerplate, or infrastructure code where the fundamental functionality can be replaced by a handful of lines of code using a different paradigm. 
 
 It is worth restating that command argument processing is often the least interesting part of an application. Ultimately my stated advantages apply to this use and do not universally apply. The design goal of `cmd_options` is to allow someone to compactly define how the options are parsed, parse them, and obtain the results for further use in as few lines as possible without having to pour over mountains of documentation.
+
+[Previous: Getting Started](Home) | [Next: EZ Interface](EZ-Interface)
