@@ -16,7 +16,7 @@ The general sequence of events are:
 
 1. Specify one or more option and operands in `co::option_description` objects and place them into a `co::options_group` (typedef'ed as a `std::vector<co::options_group>`. See [Creating Options and Operands](#creating-options-and-operands).
 1. Provide the `co::options_group` and the given arguments to be parsed to the parse function `co::parse_arguments`. The return value is a `co::variable_map`.
-2. Query the `co::variable_map` (typedef'ed as a `std::multimap<std::string,co::any>`) to determine what was parsed. The keys of the `co::variable_map` are the option names or the empty string for operands. The mapped values are `co::any` objects holding the value of the option or operand or a default-constructed `co::any` if the argument was optional.
+2. Query the `co::variable_map` (typedef'ed as a `std::multimap<std::string,co::any>`) to determine what was parsed. The keys of the `co::variable_map` are the option names or the empty string for operands. The mapped values are `co::any` objects (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17) holding the value of the option or operand or a default-constructed `co::any` if the argument was optional.
 
 ## Creating Options and Operands
 
@@ -27,7 +27,7 @@ co::option_description desc1 = ... // assume looks for --foo integer_arg
 co::option_description desc2 = ... // assume looks for --foo string_arg
 ```
 
-If `desc1` appears before `desc2` in the options group given to the parse function, argument conversion will _always_ be attempted to a integer type, possibly failing if the conversion fails.
+If `desc1` appears before `desc2` in the options group given to the parse function, argument conversion to an integer will _always_ be attempted, possibly throwing an error if the conversion fails.
 
 The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option or operand can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Thus, the free functions have the general syntax:
 
@@ -41,7 +41,7 @@ Making an option has the general form:
 
 Where:
 
-* **opt_spec** is a character string of the form: `long_opt,short_opt`. Meaning, accept `--long_opt` or `-short_opt`. The `long_opt` specifier can be a character sequence of any length or value other than the _delimiter_ which by default is the ASCII comma. The `short_opt` must be a single character. Either may be omitted but at least one must be present. If the option was given during parsing, the `long_opt` without the `--` prefix is the key in the returned `co::variable_map` (which is simply a `std::multimap`) if both a long or short option is specified. If only a short option was specified, then the `short_opt` is the key in the `co::variable_map`.
+* **opt_spec** is a character string of the form: `long_opt,short_opt`. Meaning, accept `--long_opt` or `-short_opt`. The `long_opt` specifier can be a character sequence of any length or value other than the _delimiter_ which by default is the ASCII comma. The `short_opt` must be a single character. Either may be omitted but at least one must be present. If the option was given during parsing, the `long_opt` without the `--` prefix is the key in the returned `co::variable_map` if both a long or short option is specified. If only a short option was specified, then the `short_opt` is the key in the `co::variable_map`.
 
    For example, the following accepts either `--foo` or `-f`.
 
@@ -53,12 +53,12 @@ Where:
 
    ```C++
    // given '--foo ...'
-   co::variable_map vm = co::parse_arguments(...);
+   co::variable_map vm = co::parse_arguments(...desc...);
 
    std::size_t n_foo = vm.count("foo"); // returns 1
    ```
 
-* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` (which is simply a `std::multimap)` embedded in an instance of `co::any` (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17). The `co::value` interface is:
+* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
@@ -69,17 +69,17 @@ Where:
    };
    ```
 
-   If `value` is missing then the option strictly does not accept an argument. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. If `value` is provided, then an argument is optional if an implicit value is set, otherwise the argument is required. If an argument is optional and not parsed, the value stored in the mapped `co::any` is the specified implicit value.
+   If `value` is missing then the option strictly does not accept an argument. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. If `value` is provided, then an argument is optional if an implicit value is set, otherwise the argument is required. If an argument is optional and not provided, the value stored in the mapped `co::any` is the specified implicit value.
 
-For example:
+   For example:
 
    ```C++
    co::option_description desc1 = co::make_option("foo,f",...); // no co::value
    co::option_description desc2 = co::make_option("bar,b",co::value<int>()); // arg required
-   co::option_description desc2 = co::make_option("bar,b",co::value<int>().implicit(42)); // arg optional
+   co::option_description desc3 = co::make_option("baz,z",co::value<int>().implicit(42)); // arg optional
    ```
 
-   The option `--foo` or `-f` strictly does not take a argument whereas `--bar` or `-b` _requires_ an argument. That is:
+   The option `--foo` or `-f` strictly does not take a argument, `--bar` or `-b` _requires_ an argument, and `--baz` or `-z` may or may not take an argument. That is:
 
    ```C++
    co::variable_map vm;
@@ -95,6 +95,11 @@ For example:
 
    // given '--bar arg ...'
    vm = co::parse_arguments(...desc2...); // OK
+
+   // given '--baz ...'
+   vm = co::parse_arguments(...desc3...); // OK value is 42
+
+   // given '--bar 99 ...'
+   vm = co::parse_arguments(...desc3...); // OK value is 99
    ```
 
-   And:
