@@ -27,8 +27,8 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
      // accepts --help and -h without an argument
      co::make_option("help,h","Display a help message"),
 
-     // accepts -b <arg> The mapped value is a string
-     co::make_option(",b",co::value<std::string>(),
+     // accepts --foo <arg> or -f <arg> The mapped value is a string
+     co::make_option("foo,f",co::value<std::string>(), 
        "Description of option that requires a string argument"),
 
      // accepts -i <arg> or -i The mapped value is an int with default 42
@@ -50,64 +50,49 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
      co::option_group grp{...}; // as above
 
-     // parse the options and put into the variable map. Don't forget that
-     // the first argument (argv[0]) is the program name!
-     co::variable_map vm = co::parse_arguments(argv+1,argv+argc,grp);
+    // parse the options and put into the variable map. Don't forget that
+    // the first argument (argv[0]) is the program name!
+    co::variable_map vm = co::parse_arguments(argv+1,argv+argc,grp);
 
-     if(vm.count("help")) {
-       std::cout << co::to_string(grp) << "\n";
-       return 0;
-     }
+    if(vm.count("help")) {
+      std::cout << co::to_string(grp) << "\n";
+      return 0;
+    }
 
-     auto brange = vm.equal_range("b");
-     if(brange.first != brange.second)
-       std::cout << "-b has given values:\n";
-     else
-       std::cout << "-b was not provided\n";
-     for (auto i = brange.first; i != brange.second; ++i) {
-       std::cout << "  " << i->first << ": "
-         << co::any_cast<std::string>(i->second) << '\n';
-     }
+    auto brange = vm.equal_range("foo");
+    for (auto i = brange.first; i != brange.second; ++i) {
+      std::cout << i->first << " was given: "
+        << co::any_cast<std::string>(i->second) << '\n';
+    }
 
-     auto irange = vm.equal_range("i");
-     if(irange.first != irange.second)
-       std::cout << "-i has given values:\n";
-     else
-       std::cout << "-i was not provided\n";
-     for (auto i = irange.first; i != irange.second; ++i)
-       std::cout << "  " << i->first << ": "
-         << co::any_cast<int>(i->second) << '\n';
+    auto irange = vm.equal_range("i");
+    for (auto i = irange.first; i != irange.second; ++i) {
+      std::cout << i->first << " was given: "
+      << co::any_cast<int>(i->second) << '\n';
+    }
 
-     auto orange = vm.equal_range("");
-     if(orange.first != orange.second)
-       std::cout << "Operands have values:\n";
-     else
-       std::cout << "An operand was not provided\n";
-     for (auto i = orange.first; i != orange.second; ++i)
-       std::cout << "  " << i->first << ": "
-         << co::any_cast<std::string>(i->second) << '\n';
-  
-     return 0;
+    auto oprange = vm.equal_range("");
+    for (auto i = oprange.first; i != oprange.second; ++i)
+      std::cout << "operand was given with value: "
+        << co::any_cast<std::string>(i->second) << '\n';
+
+    return 0;
    }
    ```
 
    Building and executing with the following arguments yields:
 
    ```
-   > ./impatient --foo -b arg -i -i 99 -i -i 77 op1 op3 op2
+   > ./impatient --foo bar -i -i 99 -i -i 77 op1 op3 op2
 
-   --foo or -f was given 1 times
-   -b has given values:
-     b: arg
-   -i has given values:
-     i: 42
-     i: 99
-     i: 42
-     i: 77
-   Operands have values:
-     : op1
-     : op3
-     : op2
+   foo was given: bar
+   i was given: 42
+   i was given: 99
+   i was given: 42
+   i was given: 77
+   operand was given with value: op1
+   operand was given with value: op3
+   operand was given with value: op2
    ```
 
    Automatic formatting of the options is also supported:
@@ -115,9 +100,9 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
    ```
    > ./impatient -h
 
-   --help,-h                 Display a help message
-   -b arg                    Description of option that requires a string
+   --foo,-f arg              Description of option that requires a string
                              argument
+   --help,-h                 Display a help message
    -i [arg=<42>]             Description of option with an optional integer
                              argument
    ```
