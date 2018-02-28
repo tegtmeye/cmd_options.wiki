@@ -1,0 +1,1 @@
+## Why doesn't operands participate in formatted output?
