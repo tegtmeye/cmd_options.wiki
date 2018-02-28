@@ -5,3 +5,4 @@
 1. [Advanced Interface](Advanced-Interface)
 1. [Error handling.](Error-Handling)
 1. [Examples](Examples)
+1. [FAQ](FAQ)
