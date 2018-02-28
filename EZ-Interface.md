@@ -4,7 +4,7 @@ First and foremost, the EZ Interface is a simple wrapper around the [Advanced In
 
 1. **_POSIX and GNU extended option handling:_** Each given option string can be parsed according to the full POSIX or GNU extended option syntax guidelines. That is, using the EZ Interface for option or operand creation will guarantee option syntax compliance according to these guidelines. There is no way to change this behavior within the EZ Interface but it is fairly trivial to inject your own syntax handling code using the Advanced Interface.
 
-1. **_Option and operand formatting:_** Using the EZ Interface automatically outputs fully formatted help-style strings for all options built on fundamental types. If using your own type, simply overload `operator<<(std::stream &out, your_type)` to gain support. Formatting provides basic, but not full, unicode support as well. See [Unicode Support](Unicode-Support) for more information.
+1. **_Option and operand formatting:_** Using the EZ Interface automatically outputs fully formatted help-style strings for all options built on fundamental types. If using your own type, simply overload `operator<<(std::stream &out, your_type)` to gain support. If can't or don't want to overload `operator<<`, another mechanism exists. Formatting provides basic, but not full, unicode support as well. See [Unicode Support](Unicode-Support) for more information.
 
 All code lives in the namespace `cmd_options`. Here it is abbreviated to `co`. That is: 
 
@@ -14,9 +14,9 @@ namespace co = cmd_options;
 
 The general sequence of events are:
 
-1. Specify one or more option and operands in `co::option_description` objects and place them into a `co::options_group` (typedef'ed as a `std::vector<co::options_group>`. See [Creating Options and Operands](#creating-options-and-operands).
-1. Provide the `co::options_group` and the given arguments to be parsed to the parse function `co::parse_arguments`. The return value is a `co::variable_map`.
-2. Query the `co::variable_map` (typedef'ed as a `std::multimap<std::string,co::any>`) to determine what was parsed. The keys of the `co::variable_map` are the option names or the empty string for operands. The mapped values are `co::any` objects (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17) holding the value of the option or operand or a default-constructed `co::any` if the argument was optional.
+1. Specify one or more option and operands in `co::option_description` objects and place them into a `std::vector<co::options_group>` (typedef'ed as a `co::options_group`. See [Creating Options and Operands](#creating-options-and-operands).
+1. Provide the `co::options_group` and the given arguments to be parsed to the parse function `co::parse_arguments`. The return value is a `std::multimap<std::string,co::any>` (typedef'ed as `co::variable_map`).
+2. Query the `co::variable_map` to determine what was parsed. The keys of the `co::variable_map` are the option names or the provided key string for operands. The mapped values are `co::any` objects (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17) holding the value of the option or operand or a default-constructed `co::any` if the argument was optional.
 
 ## Creating Options and Operands
 
@@ -29,9 +29,7 @@ co::option_description desc2 = ... // assume looks for --foo string_arg
 
 If `desc1` appears before `desc2` in the options group given to the parse function, argument conversion to an integer will _always_ be attempted, possibly throwing an error if the conversion fails.
 
-The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option or operand can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Thus, the free functions have the general syntax:
-
-  `make_[hidden]_{option,operand}(...)`
+The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Operands are always hidden in formatted output. See the [FAQ](FAQ) for why this is the case.
 
 ### Options
 
@@ -59,7 +57,7 @@ Where:
    std::size_t n_foo = vm.count("foo"); // returns 1
    ```
 
-* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
