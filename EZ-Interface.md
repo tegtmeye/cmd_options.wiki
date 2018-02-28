@@ -29,7 +29,7 @@ co::option_description desc2 = ... // assume looks for --foo string_arg
 
 If `desc1` appears before `desc2` in the options group given to the parse function, argument conversion to an integer will _always_ be attempted, possibly throwing an error if the conversion fails.
 
-The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Operands are always hidden in formatted output. See the [FAQ](FAQ) for why this is the case.
+The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Operands are always hidden in formatted output. See the [[FAQ | FAQ#why-doesnt-operands-participate-in-formatted-output ]] for why this is the case.
 
 ### Options
 
