@@ -36,8 +36,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
        "Description of option with an optional integer argument"),
 
      // accepts an operand in any position. The mapped value is a string
-     co::make_operand("Description of this operand that takes a string",
-       co::value<std::string>())
+     co::make_operand("operand_key",co::value<std::string>())
    };
    ```
 
@@ -71,9 +70,9 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
       << co::any_cast<int>(i->second) << '\n';
     }
 
-    auto oprange = vm.equal_range("");
+    auto oprange = vm.equal_range("operand_key");
     for (auto i = oprange.first; i != oprange.second; ++i)
-      std::cout << "operand was given with value: "
+      std::cout << i->first << " was given: "
         << co::any_cast<std::string>(i->second) << '\n';
 
     return 0;
@@ -90,9 +89,9 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
    i was given: 99
    i was given: 42
    i was given: 77
-   operand was given with value: op1
-   operand was given with value: op3
-   operand was given with value: op2
+   operand_key was given: op1
+   operand_key was given: op3
+   operand_key was given: op2
    ```
 
    Automatic formatting of the options is also supported:
@@ -109,7 +108,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
 This example source can be found under [examples/impatient.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/impatient.cc)
 
-A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. The EZ interface uses GNU extended option processing by default. Additionally, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given. In the EZ interface, the long name is the mapped key in the variable map if it exists, otherwise it is the short name. Notice that by default the mapped key for an operand is the empty string.
+A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. The EZ interface uses GNU extended option processing by default. Additionally, for any key, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the long name is the mapped key in the variable map if it exists, otherwise it is the short name. For operands, the key is the one provided in the `make_operand` function.
 
 If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
 
