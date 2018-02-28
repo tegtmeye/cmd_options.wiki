@@ -1,1 +1,1 @@
-## Why doesn't operands participate in formatted output?
+## Why don't operands participate in formatted output?
