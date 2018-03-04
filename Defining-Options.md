@@ -1,6 +1,6 @@
 Option creation using the EZ Interface uses a free function inspired by Boost's `program options` library. It has the following general form:
 
-* `make_option(opt_spec,[value],[ext_desc],[constraints],[delim]);`
+`make_option(opt_spec,[value],[ext_desc],[constraints],[delim]);`
 
 Where:
 
@@ -9,14 +9,16 @@ Where:
    For example, the following accepts either `--foo` or `-f`.
 
    ```C++
-   co::option_description desc = co::make_option("foo,f",...);
+   co::options_group grp{
+     desc = co::make_option("foo,f",...)
+   }
    ```
 
    After parsing, the key is the long option. For example:
 
    ```C++
    // given '--foo ...'
-   co::variable_map vm = co::parse_arguments(...desc...);
+   co::variable_map vm = co::parse_arguments(gap,...);
 
    std::size_t n_foo = vm.count("foo"); // returns 1
    ```
@@ -37,9 +39,15 @@ Where:
    For example:
 
    ```C++
-   co::option_description desc1 = co::make_option("foo,f",...); // no co::value
-   co::option_description desc2 = co::make_option("bar,b",co::value<int>()); // arg required
-   co::option_description desc3 = co::make_option("baz,z",co::value<int>().implicit(42)); // arg optional
+   co::options_group grp1{
+     co::make_option("foo,f",...) // no co::value
+   }
+   co::options_group grp1{
+     co::make_option("bar,b",co::value<int>()) // arg required
+   }
+   co::options_group grp1{
+     co::make_option("baz,z",co::value<int>().implicit(42)) // arg optional
+   }
    ```
 
    The option `--foo` or `-f` strictly does not take a argument, `--bar` or `-b` _requires_ an argument, and `--baz` or `-z` may or may not take an argument. That is:
@@ -48,22 +56,22 @@ Where:
    co::variable_map vm;
 
    // given '--foo ...'
-   vm = co::parse_arguments(...desc1...); // OK
+   vm = co::parse_arguments(grp1,...); // OK
 
    // given '--foo arg ...'
-   vm = co::parse_arguments(...desc1...); // throws error
+   vm = co::parse_arguments(grp1,...); // throws error
 
    // given '--bar ...'
-   vm = co::parse_arguments(...desc2...); // throws error
+   vm = co::parse_arguments(grp2,...); // throws error
 
    // given '--bar arg ...'
-   vm = co::parse_arguments(...desc2...); // OK
+   vm = co::parse_arguments(grp2,...); // OK
 
    // given '--baz ...'
-   vm = co::parse_arguments(...desc3...); // OK value is 42
+   vm = co::parse_arguments(grp2,...); // OK value is 42
 
    // given '--baz 99 ...'
-   vm = co::parse_arguments(...desc3...); // OK value is 99
+   vm = co::parse_arguments(grp2,...); // OK value is 99
    ```
 
 * **ext_desc** If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
@@ -102,37 +110,39 @@ Where:
    Setting `at_position` specifies where the options is allowed to be specified in the option sequence. This behavior is not very typical. Position in this context is a counter that starts at zero and increases by one for every occurrence of _any_ option. For example:
 
    ```C++
-   co::option_description desc = co::make_option("foo,f",
-     co::constrain().at_position(3)); 
+   co::options_group grp{
+     co::make_option("foo,f",co::constrain().at_position(3))
+   };
 
    co::variable_map vm;
 
    // given '--foo ...'
-   vm = co::parse_arguments(...desc...); // error
+   vm = co::parse_arguments(grp,...); // error
 
    // given '--foo --bar --baz...'
-   vm = co::parse_arguments(...desc...); // error
+   vm = co::parse_arguments(grp,...); // error
 
    // given '--baz --bar --foo...'
-   vm = co::parse_arguments(...desc...); // OK
+   vm = co::parse_arguments(grp,...); // OK
    ```
 
    Setting `at_argument` specifies where the options is allowed to be specified in the argument sequence. This behavior is not very typical. Position in this context is a counter that starts at zero and increases by one for every occurrence of _either_ an option or an operand. For example:
 
    ```C++
-   co::option_description desc = co::make_option("foo,f",
-     co::constrain().at_argument(3)); 
+   co::options_group grp{
+     co::make_option("foo,f",co::constrain().at_argument(3))
+   };
 
    co::variable_map vm;
 
    // given '--foo ...'
-   vm = co::parse_arguments(...desc...); // error
+   vm = co::parse_arguments(grp,...); // error
 
    // given '_operand_ --bar --baz...'
-   vm = co::parse_arguments(...desc...); // OK
+   vm = co::parse_arguments(grp,...); // OK
 
    // given '--baz _operand_ --foo...'
-   vm = co::parse_arguments(...desc...); // OK
+   vm = co::parse_arguments(grp,...); // OK
    ```
 
 * **delim** If provided, it is a single character that is used instead of the ASCII comma when decomposing the `opt_spec`. This behavior is not very typical but is useful if a valid key contains the default comma character. For example:
