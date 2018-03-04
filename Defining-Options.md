@@ -1,4 +1,4 @@
-Making an option has the following general form:
+Option creation using the EZ Interface uses a free function inspired by Boost's `program options` library. It has the following general form:
 
 * `make_option(opt_spec,[value],[ext_desc],[constraints],[delim]);`
 
@@ -145,3 +145,5 @@ Where:
    // given '--W,all ...' or '-a'
    vm = co::parse_arguments(...desc...); // OK
    ```
+
+[Previous: EZ Interface](EZ-Interface) | [Next: Defining Operands](Defining-Operands)
