@@ -6,40 +6,45 @@ Complete argument processing is provided by one of the following free functions:
 
 ```C++
 /*
-   parse arguments stored in first,last against the descriptions in grp returning a 
-   new co::variable_map with the results. End of options is recognized as a double hyphen
-   '--' as per POSIX
+   parse arguments stored in first,last against the descriptions in grp 
+   returning a new co::variable_map with the results. End of options is 
+   recognized as a double hyphen '--' as per POSIX
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, BidirectionalIterator last, 
-  const co::options_group &grp);
+co::variable_map parse_arguments(BidirectionalIterator first, 
+  BidirectionalIterator last, const co::options_group &grp);
 
 /*
-   parse arguments stored in first,last against the descriptions in gap starting from 
-   the contents stored in vm returning a new co::variable_map with the results. End of 
-   options is recognized as a double hyphen '--' as per POSIX
+   parse arguments stored in first,last against the descriptions in grp 
+   starting from the contents stored in vm returning a new 
+   co::variable_map with the results. End of options is recognized as a
+   double hyphen '--' as per POSIX
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, BidirectionalIterator last, 
-  const co::options_group &grp, const co::variable_map &vm);
+co::variable_map parse_arguments(BidirectionalIterator first, 
+  BidirectionalIterator last, const co::options_group &grp, 
+  const co::variable_map &vm);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp using using the 
-   string stored in end_of_options as the end of options indicator returning a new 
-   co::variable_map with the results.
+   parse arguments stored in first,last against the descriptions in grp 
+   using using the string stored in end_of_options as the end of options 
+   indicator returning a new co::variable_map with the results.
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, BidirectionalIterator last, 
-  const co::options_group &grp, const std::string &end_of_options);
+co::variable_map parse_arguments(BidirectionalIterator first, 
+  BidirectionalIterator last, const co::options_group &grp, 
+  const std::string &end_of_options);
 
 /*
-   parse arguments stored in first,last against the descriptions in gap starting from 
-   the contents stored in vm returning a new co::variable_map with the results. End of 
-   options is determined by the string value stored in end_of_options
+   parse arguments stored in first,last against the descriptions in grp 
+   starting from the contents stored in vm returning a new 
+   co::variable_map with the results. End of options is determined by 
+   the string value stored in end_of_options
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, BidirectionalIterator last, 
-  const co::options_group &grp, const co::variable_map &vm, const std::string &end_of_options);
+co::variable_map parse_arguments(BidirectionalIterator first, 
+  BidirectionalIterator last, const co::options_group &grp, 
+  const co::variable_map &vm, const std::string &end_of_options);
 ```
 
 In each case, the returned `co::variable_map` will be checked for compliance against all constraints defined in the given `co::options_group`. Providing a starting `co::variable_map` is used to finalize constraints compliance after incrementally parsing. [See Incremental Argument Processing](#Incremental-Argument-Processing) below.
