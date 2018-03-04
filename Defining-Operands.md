@@ -62,3 +62,75 @@ Where:
    // discard the given argument string and always store the integer 42 in vm
    vm = co::parse_arguments(grp3,...);
    ```
+
+* **constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
+
+   ```C++
+   struct constrain {
+     constraint & occurrences(std::size_t n);
+     constraint & occurrences(std::size_t n, std::size_t m);
+     constraint & mutually_exclusive(const std::vector<std::string> &mapped_key_vec);
+     constraint & mutually_inclusive(const std::vector<std::string> &mapped_key_vec);
+     constraint & at_position(int n);
+     constraint & at_argument(int n);
+   };
+   ```
+
+   Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown if exactly `n` or between `n` and `m` occurrences of the operand are seen. For example:
+
+   ```C++
+   co::option_description desc1 = co::make_operand("my_key",value<int>(),
+     co::constrain().occurrences(2)); // exactly 2 occurrences of an integer operand
+   co::option_description desc2 = co::make_operand("my_key",value<int>(),
+     co::constrain().occurrences(3,4)); // exactly 3 or 4 occurrencesof an integer operand
+   ```
+
+   Setting `mutually_exclusive` or `mutually_inclusive` to a list of the `co::variable_map` keys causes an error if those keys are present or not-present with this option in the `co::variable_map`. For example:
+
+   ```C++
+   co::option_description desc1 = co::make_operand("my_key",value<int>(),
+     co::constrain().mutually_exclusive({"bar"})); // error if given with option or operand with key bar
+   co::option_description desc2 = co::make_operand("my_key",value<int>(),
+     co::constrain().mutually_inclusive({"baz"})); // error if not given with option or operand with key bad
+   ```
+
+   Setting `at_position` specifies where the options is allowed to be specified in the option sequence. Unlike options, this behavior is typical of how operands are used and are sometimes referred to as _positional\_arguments_. Position in this context is a counter that starts at zero and increases by one for every occurrence of _any_ operand. For example:
+
+   ```C++
+   co::options_group grp{
+     co::make_operand("my_key1",value<std::string>(),co::constrain().at_position(1)),
+     co::make_operand("my_key2",value<std::string>(),co::constrain().at_position(2)),
+     co::make_operand("my_key3",value<std::string>(),co::constrain().at_position(3)),
+   };
+
+   co::variable_map vm;
+
+   // given operands 'foo bar baz'
+   vm = co::parse_arguments(grp,...); // error
+
+   std::size_t n_foo = vm.count("my_key1"); // mapped_value is foo
+   std::size_t n_bar = vm.count("my_key2"); // mapped_value is bar
+   std::size_t n_baz = vm.count("my_key3"); // mapped_value is baz
+   ```
+
+   Setting `at_argument` specifies where the operand is allowed to be specified in the argument sequence. Like options, behavior is not very typical. Position in this context is a counter that starts at zero and increases by one for every occurrence of _either_ an option or an operand. For example:
+
+   ```C++
+   co::options_group grp{
+     co::make_option("foo,f","foo flag"),
+     co::make_operand("my_key",value<std::string>(),co::constrain().at_argumentn(3)),
+   };
+
+   co::variable_map vm;
+
+   // given '--foo operand'
+   vm = co::parse_arguments(grp,...); // error
+
+   // given 'operand --foo --foo'
+   vm = co::parse_arguments(grp,...); // error
+
+   // given '--foo --foo --foo operand'
+   vm = co::parse_arguments(grp,...); // OK
+   ```
+
+[Previous: Defining options](Defining-Options) | [Next: Parsing Arguments](Parsing-Arguments)
