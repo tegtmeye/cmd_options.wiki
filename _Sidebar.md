@@ -2,6 +2,8 @@
 1. [Getting Started](Home)
 1. [Introduction](Introduction)
 1. [EZ Interface](EZ-Interface)
+   1. [Defining Options](Defining-Options)
+   1. [Defining Operands](Defining-Operands)
 1. [Advanced Interface](Advanced-Interface)
 1. [Error handling.](Error-Handling)
 1. [Examples](Examples)
