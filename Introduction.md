@@ -7,16 +7,17 @@ The `cmd_options` library is a small library for parsing command options. Comman
 For the purposes of this document, definitions and notation will follow that of POSIX's [_Utility Argument Syntax_](http://pubs.opengroup.org/onlinepubs/009695399/basedefs/xbd_chap12.html). For the following definitions, please reference the POSIX example:
 
 ```
-utility_name -f -b arg operand -- --foobar
+utility_name -v -foo -b arg operand -- --foobar
 ```
 
-* **Option:** A string starting with option prefix, a single hyphen `-` in the case of POSIX, a double hyphen `--` in the case of GNU extended options. An option may or may not take an argument. If an option does not take an argument, it is often referred to as a "flag". If it does take an argument, then it is sometimes referred to as an "option-argument". In the above example, the `-f` and `-b` are options.
-* **Flag:** An option that strictly does not take an argument. Flags are typically used as boolean or inclusionary/exclusionary settings. For example, `-v` may mean "be verbose" in the output whereas not setting the options means "do not be verbose". Although some options may allow the argument to be optional, for the purposes of this document, optional arguments are defined as "option-arguments". In the above example, the `-f` would be considered a flag.
+* **Option:** A string starting with option prefix, a single hyphen `-` in the case of POSIX, a double hyphen `--` in the case of GNU extended options. An option may or may not take an argument. If an option does not take an argument, it is often referred to as a "flag". If it does take an argument, then it is sometimes referred to as an "option-argument". In the above example, the `-v` and `-b` are options.
+* **Flag:** An option that strictly does not take an argument. Flags are typically used as boolean or inclusionary/exclusionary settings. For example, `-v` may mean "be verbose" in the output whereas not setting the options means "do not be verbose". Although some options may allow the argument to be optional, for the purposes of this document, optional arguments are defined as "option-arguments". In the above example, the `-v` would be considered a flag.
+* **Packed Flags** Per POSIX, multiple flags can share the same option prefix. That is, there is no space between each flag. Packed flags cannot take arguments. In the above example, the `-foo` is a packed option and is equivalent to `-f`, `-o`, `-o`.
 * **Option-argument:** An option that strictly or optionally takes an argument. In the above example, the `-b` with the argument `arg` are both considered as a single option-argument.
-**End-of-options flag:** In POSIX and GNU extended options, a double hyphen without any trailing characters means to consider all strings following the end-of-options flag as operands, even if they are prefixed with a single or double hyphen. In the above example, `--foobar` follows an isolated occurrence of `--` so it is therefore interpreted as an operand in the POSIX and GNU-style of utility argument syntax.
+* **End-of-options flag:** In POSIX and GNU extended options, a double hyphen without any trailing characters means to consider all strings following the end-of-options flag as operands, even if they are prefixed with a single or double hyphen. In the above example, `--foobar` follows an isolated occurrence of `--` so it is therefore interpreted as an operand in the POSIX and GNU-style of utility argument syntax.
 * **Operand:** Any string not considered an option. In the above example, `operand` and `--foobar` are operands. 
 
-For both interfaces, basic use comes down to the following steps:
+For both the EZ and the Advanced interface, basic use comes down to the following steps:
 
 1. Build an `std::vector` of `option_description` objects where each describe a specific type of option or operand handling.
 1. Provide the vector of option descriptors and an array of tokens to be evaluated to the parse function. Parsing returns a `std::multimap` of key-value pairs of the parsed tokens.
