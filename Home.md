@@ -8,10 +8,10 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
 ## For the impatient
 
-1. Ensure you are using at least a c++11 compliant compiler. If using c++11 then you must compile against a recent (>1.55) version of [boost::any](http://www.boost.org). If you are compiling with c++17 or greater then there are no external dependancies. All code lives in the `cmd_options` namespace.
+1. Ensure you are using at least a C++11 compliant compiler. If using C++11 then you must compile against a recent (>1.55) version of [boost::any](http://www.boost.org). If you are compiling with C++17 or greater then there are no external dependancies. All code lives in the `cmd_options` namespace.
 1. Do one of two things:
    1. Drop the cmd_options.h file into your project. Or,
-   1. Install the header file in the standard [GNU autotool](https://en.wikipedia.org/wiki/GNU_Build_System) fashion and make sure your project's include path references this location. If you need boost because you are compiling under c++11 and boost is installed in a non-standard location, add the option `--with-boost=DIR` to `./configure` where `DIR` is the correct path to your boost installation.
+   1. Install the header file in the standard [GNU autotool](https://en.wikipedia.org/wiki/GNU_Build_System) fashion and make sure your project's include path references this location. If you need boost because you are compiling under C++11 and boost is installed in a non-standard location, add the option `--with-boost=DIR` to `./configure` where `DIR` is the correct path to your boost installation.
 
       ```Shell
       ./configure --prefix=/path/to/installation/dir # and possibly --with-boost=/path/to/boost
@@ -20,7 +20,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
       ```
 3. In your code, create an `options_group` that describes how you want the options to be parsed. This is simply a `std::vector` of `option_descriptions`---one for each option or operand. Functions assist in the creation for the most common use cases. The following accepts any number of: `--foo (or -f) -b <arg> -i [arg] operand`.
 
-   ```c++
+   ```C++
    namespace co = cmd_options;
 
    co::options_group grp{
@@ -42,7 +42,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
 4. Once the option group has been created, simply pass it to the `parse_arguments` function along with an iterator to the first and last arguments to parse. If parsing the program options passed in to `main` remember that the first argument is the program name. If no errors exist, the result will be returned in a `std::multimap<key_string,{boost-or-std}::any>`. For convenience this has been typedefed to `variable_map` which you can use if you want to. The results can be examined using standard std::multimap access.
 
-   ```c++
+   ```C++
    int main (int argc, char *argv[])
    {
      namespace co = cmd_options;
