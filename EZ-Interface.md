@@ -33,10 +33,9 @@ The EZ Interface uses free-functions to create an `option_description` with the 
 
 ### Options
 
-Making an option has one of two general forms:
+Making an option has the following general form:
 
-* `make_option(opt_spec,[value],ext_desc,[constraints],[delim]);`
-* `make_hidden_option(opt_spec,[value],[constraints],[delim]);`
+* `make_option(opt_spec,[value],[ext_desc],[constraints],[delim]);`
 
 Where:
 
@@ -102,7 +101,7 @@ Where:
    vm = co::parse_arguments(...desc3...); // OK value is 99
    ```
 
-* **ext_desc** If not a hidden option, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
+* **ext_desc** If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
 
 * **constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
 
