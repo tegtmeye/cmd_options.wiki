@@ -99,13 +99,13 @@ co::variable_map parse_incremental_arguments(BidirectionalIterator first,
 
 ## Multiple Incremental Parsing
 
-Arguments can be incrementally or completely parsed any number of times in any order specific to your needs. For example, incrementally parsing options from a configuration file, then environmental variables, and finally completely parsing the main function. This can be done two ways depending on how you would like to expose your options.
+Arguments can be incrementally or completely parsed any number of times in any order specific to your needs. For example, incrementally parsing options from a configuration file, then environmental variables, and finally completely parsing the main function. This can be done several ways depending on how you would like to expose your options.
 
 ### First Scenario
 
 If all options are available everywhere, then create a single, monolithic `co::options_group` and provide it to each incremental and final parsing function along the way. In this use-case, an application sets reasonable defaults in a application-level config file, supplements or overrides those options in an per-user configuration file, further supplements or overrides those options from environmental variables, and finally supplements or overrides those options in the arguments to main. In this scenario, every option in the `co::options_group` can be independently added at each level and the `co::variable_map` is expected to be valid along each step of the way otherwise an error is raised. Finally there is a single formatted help that shows all options. For example:
 
-```
+```C++
 // create the monolithic options_group
 co::options_group grp{...};
 
@@ -122,9 +122,9 @@ co::variable_map final_vm = parse_options(...,grp,vm);
 
 ### Second Scenario
 
-In the second scenario, the `co::variable_map` is allowed to be in an invalid state temporarily. This is actually a fairly common scenario. Suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. Supplement this with the requirement that an operand must be given on the command line for the `co::variable_map` to be valid. In this instance, the `co::options_group` need to be created for all options parsed from the config files and environmental variables and used to parse each of these and then supplemented with the necessary operands for the final parsing of main's arguments. For example:
+In the second scenario, the `co::variable_map` must be in a valid state along the way but it is considered incomplete. This is actually a fairly common scenario. Suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. Supplement this with the requirement that an option or operand must be given on the command line for the `co::variable_map` to be complete and valid. In this instance, the `co::options_group` need to be created for all options parsed from the config files and environmental variables and then supplemented with the necessary options and operands for the final parsing of main's arguments. For example:
 
-```
+```C++
 // create the initial options_group without required
 // operands
 co::options_group grp{...};
@@ -145,28 +145,37 @@ co::variable_map final_vm = parse_options(...,grp,vm);
 
 ### Third Scenario
 
-The only important thing to remember is that `parse_arguments` examines the constraints on the `co::options_group` that it is given. So if each incremental parse receives its own `co::options_group`, the final complete parse needs to be given the union of all `co::options_group` to correctly apply all the individual constraints. For example:
+In the third scenario, the interim `co::variable_map` is allowed to be in an invalid state. This is typical in cases where there are "hidden" options or options that may or may not be incrementally provided but must be available for the final `co::variable_map` to be complete and valid. For example, suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. In this scenario however, there are options that are only allowed in the application-wide configuration file. Not only should the option not be available when parsing the later arguments, it should not participate in the formatted output, i.e. the help file. The important thing to remember here is that `parse_arguments` examines the constraints on the `co::options_group` that it is given. So if each incremental parse receives its own `co::options_group`, the final complete parse needs to be given the union of all `co::options_group` to correctly apply all the individual constraints. For example:
 
-```
-// incrementally parse from say, a config file
-co::options_group config_grp{...};
-co::variable_map vm = parse_incremental_options(..., config_grp);
+```C++
+// parse the hidden application-wide config file. The
+// returned variable_map must be valid
+co::options_group app_config_grp{...};
+co::variable_map vm = parse_options(..., app_config_grp);
 
-// incrementally parse from say, environmental variables and add
-// to the variable map
+// incrementally parse the user-config file if a required
+// option is missing at this stage, it is not an error
+co::options_group user_config_grp{...};
+vm = parse_incremental_options(..., user_config_grp,vm);
+
+// incrementally parse the environmental options which 
+// is a subset of the full options available. If a required
+// option is missing at this stage, it is not an error
 co::options_group env_grp{...};
 vm = parse_incremental_options(..., env_grp,vm);
 
-// This ONLY checks the new variable_map against main_grp's constraints
-co::options_group main_grp{...};
-co::variable_map final_vm = parse_options(...,main_grp,vm);
-
 // To check ALL constraints, ensure main_grp contains both 
-// config_grp, and env_grp
+// user_config_grp, and env_grp
 co::options_group main_grp{...};
-main_grp.append(config_grp.begin(),config_grp.end());
+main_grp.append(user_config_grp.begin(), user_config_grp.end());
 main_grp.append(env_grp.begin(),env_grp.end());
 co::variable_map final_vm = parse_options(...,main_grp,vm);
+
+// The help string is the options available in main_grp.
+if(vm.count("help")) {
+   std::cout << co::to_string(main_grp) << "\n";
+   return 0;
+ }
 
 ```
 
@@ -249,3 +258,5 @@ Abort trap: 6
 key: bar
 key: foo value: arg
 ```
+
+[Previous: Defining options](Defining-Operands) | [Next: Advanced Interface](Advanced-Interface)
