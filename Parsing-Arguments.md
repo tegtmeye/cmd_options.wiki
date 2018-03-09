@@ -122,6 +122,27 @@ co::variable_map final_vm = parse_options(...,grp,vm);
 
 Source for this example can be found under [examples/scenario1.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/scenario1.cc)
 
+Building and running yields:
+
+```Shell
+> ./scenario1
+VM contains:
+a -> a app value
+b -> a app value
+b -> b usr value
+c -> c usr value
+path -> /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+> PI=3.14 ./scenario1
+VM contains:
+a -> a app value
+b -> a app value
+b -> b usr value
+c -> c usr value
+path -> /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+pi -> 3.14
+```
+
 ### Second Scenario
 
 In the second scenario, the `co::variable_map` must be in a valid state along the way but it is considered incomplete. This is actually a fairly common scenario. Suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. Supplement this with the requirement that an option or operand must be given on the command line for the `co::variable_map` to be complete and valid. In this instance, the `co::options_group` need to be created for all options parsed from the config files and environmental variables and then supplemented with the necessary options and operands for the final parsing of main's arguments. For example:
@@ -140,10 +161,28 @@ vm = parse_options(..., grp,vm);
 
 // Finally supplement with the required operands and 
 // parse main's arguments
-grr.push_back(...);
+grp.push_back(...);
 co::variable_map final_vm = parse_options(...,grp,vm);
 ```
 
+Source for this example can be found under [examples/scenario2.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/scenario2.cc)
+
+Building and running yields:
+
+```Shell
+> ./scenario2
+libc++abi.dylib: terminating with uncaught exception of type cmd_options::occurrence_error: occurrence_error
+Abort trap: 6
+
+> ./scenario2 input
+VM contains:
+a -> a app value
+b -> a app value
+b -> b usr value
+c -> c usr value
+operand -> input
+path -> /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+```
 
 ### Third Scenario
 
