@@ -131,7 +131,7 @@ co::variable_map vm = parse_arguments(...,grp);
 
 // parse from say, a user config file assume it contains
 // -b "b usr value" -c "c usr value"
-vm = parse_arguments(...,gap,vm);
+vm = parse_arguments(...,grp,vm);
 
 // parse from say, environmental variables and add
 // to the variable map. Look for PI and PATH and
@@ -167,23 +167,44 @@ pi -> 3.14
 
 ### Second Scenario
 
-In the second scenario, the `co::variable_map` must be in a valid state along the way but it is considered incomplete. This is actually a fairly common scenario. Suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. Supplement this with the requirement that an option or operand must be given on the command line for the `co::variable_map` to be complete and valid. In this instance, the `co::options_group` need to be created for all options parsed from the config files and environmental variables and then supplemented with the necessary options and operands for the final parsing of main's arguments. For example:
+In the second scenario, the `co::variable_map` must be in a valid state along the way but it is considered incomplete until main's arguments are included. This is actually a fairly common scenario. Suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. Supplement this with the requirement that an option or operand must be given on the command line for the `co::variable_map` to be complete and valid. In this instance, the `co::options_group` need to be created for all options parsed from the config files and environmental variables and then supplemented with the necessary options and operands for the final parsing of main's arguments. For example:
 
 ```C++
 // create the initial options_group without required
 // operands
-co::options_group grp{...};
+co::options_group grp{
+  co::make_option(",a",co::value<std::string>(),
+    "Description of the 'a' flag"),
+  co::make_option(",b",co::value<std::string>(),
+    "Description of the 'b' flag"),
+  co::make_option(",c",co::value<std::string>(),
+    "Description of the 'c' flag"),
+  co::make_option("pi",co::value<double>(),
+    "Value of Pi"),
+  co::make_option("path",co::value<std::string>(),
+    "Description of the path flag"),
+  co::make_option("foo",co::value<std::string>().implicit("bar"),
+    "Description of the foo flag")
+};
 
-// parse from say, a config file
+// parse from say, a app-wide config file assume it contains
+// -a "a app value" -b "b app value"
 co::variable_map vm = parse_arguments(...,grp);
 
+// parse from say, a user config file assume it contains
+// -b "b usr value" -c "c usr value"
+vm = parse_arguments(...,grp,vm);
+
 // parse from say, environmental variables and add
-// to the variable map
+// to the variable map. Look for PI and PATH and
+// convert to --pi and --path
 vm = parse_arguments(..., grp,vm);
 
 // Finally supplement with the required operands and 
 // parse main's arguments
-grp.push_back(...);
+grp.emplace_back(co::make_operand("operand",
+  co::value<std::string>(),co::constrain().occurrences(1)));
+
 co::variable_map final_vm = parse_arguments(...,grp,vm);
 ```
 
