@@ -112,17 +112,17 @@ If all options are available everywhere, then create a single, monolithic `co::o
 // create the monolithic options_group
 co::options_group grp{
   co::make_option(",a",co::value<std::string>(),
-    "Description of the 'a' flag"),
+    "Description of the 'a' option"),
   co::make_option(",b",co::value<std::string>(),
-    "Description of the 'b' flag"),
+    "Description of the 'b' option"),
   co::make_option(",c",co::value<std::string>(),
-    "Description of the 'c' flag"),
+    "Description of the 'c' option"),
   co::make_option("pi",co::value<double>(),
     "Value of Pi"),
   co::make_option("path",co::value<std::string>(),
-    "Description of the path flag"),
+    "Description of the path option"),
   co::make_option("foo",co::value<std::string>().implicit("bar"),
-    "Description of the foo flag")
+    "Description of the foo option")
 };
 
 // parse from say, a app-wide config file assume it contains
@@ -174,17 +174,17 @@ In the second scenario, the `co::variable_map` must be in a valid state along th
 // operands
 co::options_group grp{
   co::make_option(",a",co::value<std::string>(),
-    "Description of the 'a' flag"),
+    "Description of the 'a' option"),
   co::make_option(",b",co::value<std::string>(),
-    "Description of the 'b' flag"),
+    "Description of the 'b' option"),
   co::make_option(",c",co::value<std::string>(),
-    "Description of the 'c' flag"),
+    "Description of the 'c' option"),
   co::make_option("pi",co::value<double>(),
     "Value of Pi"),
   co::make_option("path",co::value<std::string>(),
-    "Description of the path flag"),
+    "Description of the path option"),
   co::make_option("foo",co::value<std::string>().implicit("bar"),
-    "Description of the foo flag")
+    "Description of the foo option")
 };
 
 // parse from say, a app-wide config file assume it contains
@@ -229,7 +229,7 @@ path -> /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 ### Third Scenario
 
-In the third scenario, the interim `co::variable_map` is allowed to be in an invalid state. This is typical in cases where there are "hidden" options or options that may or may not be incrementally provided but must be available for the final `co::variable_map` to be complete and valid. For example, suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. In this scenario however, there are options that are only allowed in the application-wide configuration file. Not only should the option not be available when parsing the later arguments, it should not participate in the formatted output, i.e. the help file. The important thing to remember here is that `parse_arguments` examines the constraints on the `co::options_group` that it is given. So if each incremental parse receives its own `co::options_group`, the final complete parse needs to be given the union of all `co::options_group` to correctly apply all the individual constraints. For example:
+In the third scenario, the interim `co::variable_map` is allowed to be in an invalid state. This is typical in cases where there are "hidden" options or options that may or may not be incrementally provided but must be available for the final `co::variable_map` to be complete and valid. For example, suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. In this scenario however, there are options that are only allowed in the application-wide configuration file. Not only should the option not be available when parsing the later arguments, it should not participate in the formatted output, i.e. the help output. The important thing to remember here is that `parse_arguments` examines the constraints on the `co::options_group` that it is given. So if each incremental parse receives its own `co::options_group`, the final complete parse needs to be given the union of all `co::options_group` to correctly apply all the individual constraints. For example:
 
 ```C++
 // parse the hidden application-wide config file. The
