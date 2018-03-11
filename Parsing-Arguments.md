@@ -220,7 +220,7 @@ Abort trap: 6
 > ./scenario2 input
 VM contains:
 a -> a app value
-b -> a app value
+b -> b app value
 b -> b usr value
 c -> c usr value
 operand -> input
