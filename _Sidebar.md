@@ -8,4 +8,5 @@
 1. [Advanced Interface](Advanced-Interface)
 1. [Error handling.](Error-Handling)
 1. [Examples](Examples)
+1. [For Boost program_options Users](Versus-Boost-Program-Options)
 1. [FAQ](FAQ)
