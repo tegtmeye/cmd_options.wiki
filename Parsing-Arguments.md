@@ -6,44 +6,44 @@ Complete argument processing is provided by one of the following free functions:
 
 ```C++
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   returning a new co::variable_map with the results. End of options is 
+   parse arguments stored in first,last against the descriptions in grp
+   returning a new co::variable_map with the results. End of options is
    recognized as a double hyphen '--' as per POSIX
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, 
+co::variable_map parse_arguments(BidirectionalIterator first,
   BidirectionalIterator last, const co::options_group &grp);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   starting from the contents stored in vm returning a new 
+   parse arguments stored in first,last against the descriptions in grp
+   starting from the contents stored in vm returning a new
    co::variable_map with the results. End of options is recognized as a
    double hyphen '--' as per POSIX
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, 
-  BidirectionalIterator last, const co::options_group &grp, 
+co::variable_map parse_arguments(BidirectionalIterator first,
+  BidirectionalIterator last, const co::options_group &grp,
   const co::variable_map &vm);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   using using the string stored in end_of_options as the end of options 
+   parse arguments stored in first,last against the descriptions in grp
+   using using the string stored in end_of_options as the end of options
    indicator returning a new co::variable_map with the results.
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, 
-  BidirectionalIterator last, const co::options_group &grp, 
+co::variable_map parse_arguments(BidirectionalIterator first,
+  BidirectionalIterator last, const co::options_group &grp,
   const std::string &end_of_options);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   starting from the contents stored in vm returning a new 
-   co::variable_map with the results. End of options is determined by 
+   parse arguments stored in first,last against the descriptions in grp
+   starting from the contents stored in vm returning a new
+   co::variable_map with the results. End of options is determined by
    the string value stored in end_of_options
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_arguments(BidirectionalIterator first, 
-  BidirectionalIterator last, const co::options_group &grp, 
+co::variable_map parse_arguments(BidirectionalIterator first,
+  BidirectionalIterator last, const co::options_group &grp,
   const co::variable_map &vm, const std::string &end_of_options);
 ```
 
@@ -56,44 +56,44 @@ Incremental argument processing is provided by one of the following free functio
 
 ```C++
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   returning a new co::variable_map with the results. End of options is 
+   parse arguments stored in first,last against the descriptions in grp
+   returning a new co::variable_map with the results. End of options is
    recognized as a double hyphen '--' as per POSIX
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_incremental_arguments(BidirectionalIterator first, 
+co::variable_map parse_incremental_arguments(BidirectionalIterator first,
   BidirectionalIterator last, const co::options_group &grp);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   starting from the contents stored in vm returning a new 
+   parse arguments stored in first,last against the descriptions in grp
+   starting from the contents stored in vm returning a new
    co::variable_map with the results. End of options is recognized as a
    double hyphen '--' as per POSIX
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_incremental_arguments(BidirectionalIterator first, 
-  BidirectionalIterator last, const co::options_group &grp, 
+co::variable_map parse_incremental_arguments(BidirectionalIterator first,
+  BidirectionalIterator last, const co::options_group &grp,
   const co::variable_map &vm);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   using using the string stored in end_of_options as the end of options 
+   parse arguments stored in first,last against the descriptions in grp
+   using using the string stored in end_of_options as the end of options
    indicator returning a new co::variable_map with the results.
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_incremental_arguments(BidirectionalIterator first, 
-  BidirectionalIterator last, const co::options_group &grp, 
+co::variable_map parse_incremental_arguments(BidirectionalIterator first,
+  BidirectionalIterator last, const co::options_group &grp,
   const std::string &end_of_options);
 
 /*
-   parse arguments stored in first,last against the descriptions in grp 
-   starting from the contents stored in vm returning a new 
-   co::variable_map with the results. End of options is determined by 
+   parse arguments stored in first,last against the descriptions in grp
+   starting from the contents stored in vm returning a new
+   co::variable_map with the results. End of options is determined by
    the string value stored in end_of_options
 */
 template<typename BidirectionalIterator>
-co::variable_map parse_incremental_arguments(BidirectionalIterator first, 
-  BidirectionalIterator last, const co::options_group &grp, 
+co::variable_map parse_incremental_arguments(BidirectionalIterator first,
+  BidirectionalIterator last, const co::options_group &grp,
   const co::variable_map &vm, const std::string &end_of_options);
 ```
 
@@ -125,20 +125,28 @@ co::options_group grp{
     "Description of the foo option")
 };
 
-// parse from say, a app-wide config file assume it contains
-// -a "a app value" -b "b app value"
+/*
+  parse from say, a app-wide config file assume it contains
+  -a "a app value" -b "b app value"
+*/
 co::variable_map vm = parse_arguments(...,grp);
 
-// parse from say, a user config file assume it contains
-// -b "b usr value" -c "c usr value"
+/*
+  parse from say, a user config file assume it contains
+ -b "b usr value" -c "c usr value"
+*/
 vm = parse_arguments(...,grp,vm);
 
-// parse from say, environmental variables and add
-// to the variable map. Look for PI and PATH and
-// convert to --pi and --path
+/*
+  parse from say, environmental variables and add
+  to the variable map. Look for PI and PATH and
+  convert to --pi and --path
+*/
 vm = parse_arguments(..., grp,vm);
 
-// Finally parse main's arguments
+/*
+  Finally parse main's arguments
+*/
 co::variable_map final_vm = parse_arguments(...,grp,vm);
 ```
 
@@ -170,8 +178,10 @@ pi -> 3.14
 In the second scenario, the `co::variable_map` must be in a valid state along the way but it is considered incomplete until main's arguments are included. This is actually a fairly common scenario. Suppose the first scenario use-case still applies and each of two configuration files and the environmental variables need to be examined before the command line arguments. Supplement this with the requirement that an option or operand must be given on the command line for the `co::variable_map` to be complete and valid. In this instance, the `co::options_group` need to be created for all options parsed from the config files and environmental variables and then supplemented with the necessary options and operands for the final parsing of main's arguments. For example:
 
 ```C++
-// create the initial options_group without required
-// operands
+/*
+  create the initial options_group without required
+  operands
+*/
 co::options_group grp{
   co::make_option(",a",co::value<std::string>(),
     "Description of the 'a' option"),
@@ -187,21 +197,29 @@ co::options_group grp{
     "Description of the foo option")
 };
 
-// parse from say, a app-wide config file assume it contains
-// -a "a app value" -b "b app value"
+/*
+  parse from say, a app-wide config file assume it contains
+  -a "a app value" -b "b app value"
+*/
 co::variable_map vm = parse_arguments(...,grp);
 
-// parse from say, a user config file assume it contains
-// -b "b usr value" -c "c usr value"
+/*
+  parse from say, a user config file assume it contains
+  -b "b usr value" -c "c usr value"
+*/
 vm = parse_arguments(...,grp,vm);
 
-// parse from say, environmental variables and add
-// to the variable map. Look for PI and PATH and
-// convert to --pi and --path
+/*
+  parse from say, environmental variables and add
+  to the variable map. Look for PI and PATH and
+  convert to --pi and --path
+*/
 vm = parse_arguments(..., grp,vm);
 
-// Finally supplement with the required operands and 
-// parse main's arguments
+/*
+  Finally supplement with the required operands and
+  parse main's arguments
+*/
 grp.emplace_back(co::make_operand("operand",
   co::value<std::string>(),co::constrain().occurrences(1)));
 
@@ -290,7 +308,7 @@ vm = parse_arguments(...,usr_config_grp,vm);
 vm = co::parse_arguments(argv+1,argv+argc,usr_config_grp,vm);
 ```
 
-Source for this example can be found under [examples/scenario2.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/scenario2.cc)
+Source for this example can be found under [examples/scenario3.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/scenario3.cc)
 
 Building and running yields:
 
