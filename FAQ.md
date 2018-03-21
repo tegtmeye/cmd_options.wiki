@@ -16,7 +16,7 @@ usage: bc [options] [file ...]
   -v  --version      print version information and exit
 ```
 
-Notice that the operands are not given in the two-column formatted help. This is not always the case but it is missing more often than not. If an explanation for each operand is needed, it is typically included in paragraph form before or after the two-column option output.
+Notice that the operands are not given in the formatted help. This is not always the case but it is missing more often than not. If an explanation for each operand is needed, it is typically included in paragraph form before or after the two-column option output.
 
 From an implementation standpoint, as the EZ Interface conforms to POSIX, all options must be from the portable character set (ASCII). Since the `mapped_key` in `make_option` is what is formatted, it should also be from the portable character set. This actually makes life easier as managing `co::variable_map` keys with non-ASCII characters can be error prone. The issue is that the `mapped_key` in `make_operand` _should't_ only be from the ASCII character set in internationally-aware applications.
 
