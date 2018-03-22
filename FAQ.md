@@ -1,3 +1,9 @@
+## Why must `long_opt` and `short_opt` be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) in the EZ Interface?
+
+The EZ Interface strikes to fully conform to POSIX or GNU extended option syntax guidelines. The GNU extended option syntax is generally a superset of POSIX guidelines. POSIX guidelines require that an option name be from the portable character set so therefore so does the EZ Interface.
+
+It is not that difficult to provide syntax handling that allows a richer set of characters (unicode for example) in an option's name using the advanced interface. Just be aware that this behavior is not POSIX-compliant and may not be a good idea.
+
 ## Why don't operands participate in formatted output?
 
 The short answer is that there is no way to provide correct behavior for anything other than ASCII output. This limitation only effects the EZ Interface however.
