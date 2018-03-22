@@ -6,7 +6,31 @@ namespace po = boost::program_options;
 
 Boost's `program_options` has an attribute on `po::value<>` called _composing_ that from Boost's documentation which "tells the library that values from different sources should be composed together". This basically means that if this attribute is missing, each call to `po::store` with a different source will overwrite the previously-stored values in the variable map.
 
-The `cmd_options` library does not have this attribute and the behavior is equivalent to having this option set in the `program_options` library. This was a design decision based on several factors:
+The `cmd_options` library does not have this attribute and the behavior is equivalent to having this option set in the `program_options` library. This was a design decision based on several factors.
 
-1. The composing behavior in `program_options` is essentially asking the parser to delete the previous value of a particular key if it parses a particular option and leave the key alone if not. The question becomes: "how do you know if this happened?" In `program_options` "multiple_sources" example, the composing flag is set and the `program_options` parser reads both a configuration file and the command-line arguments. In this example, if the user provides the `-I` flag, it overwrites any value read in from the configuration file.
-1. 
+The non-composing behavior in `program_options` is essentially asking the parser to delete the previous value of a particular option parsed in one store if it encounters the same option in a different store. The question becomes: "how do you know if this happened?" Similarly, composing behavior is asking to combine options parsed in one store with options parsed in another store. The question here is: how do you know which options came from which store if they are combined together?
+
+Although there are certainly use-cases where simply overwriting or combining parsed options is perfectly acceptable, the `cmd_options` library pushes the handling of the desired behavior outside of the library to allow a larger number of use-cases without adding much additional burden. For example, consider an option that can be read from two different stores, simply read from each of the stores with an `option_description` using different `co::variable_map` keys. Not only is the ordering preserved (which set came from which store) but selection or combination is trivial.
+
+```C++
+namespace co = cmd_options;
+
+// Used when parsing config files
+co::options_group config_grp{
+    co::make_option("foo,f,cfg-foo",co::value<std::string>(),
+      "Description of the 'foo' option")
+};
+
+// assume given values from a config file
+co::variable_map vm = co::parse_arguments(...,config_grp);
+
+// Used when parsing main
+co::options_group cmd_grp{
+    co::make_option("foo,f,cmd-foo",co::value<std::string>(),
+      "Description of the 'foo' option")
+};
+
+vm = co::parse_arguments(argv+1,argv+argc,cmd_grp,vm);
+```
+
+In this example, instances of `--foo` given in the config file can be accessed using the `cfg-foo` key and instances of `--foo` given in `main` can be accessed using the `cmd-foo` key. To mimic composing behavior from boost, simply merge the contents of `cfg-foo` and `cmd-foo` together. To mimic the omission of the composing attribute, check the count of the `cmd-foo` keys. If non-zero, use the contents of the `cmd-foo` otherwise use the `cfg-foo` key. The value added by this approach is that users can inspect what came from where and whether or  not which store provided the final accepted values.
