@@ -4,7 +4,17 @@ namespace po = boost::program_options;
 
 ### Value Composing
 
-Boost's `program_options` has an attribute on `po::value<>` called _composing_ that from Boost's documentation which "tells the library that values from different sources should be composed together". This basically means that if this attribute is missing, each call to `po::store` with a different source will overwrite the previously-stored values in the variable map.
+Boost's `program_options` has an attribute on `po::value<>` called _composing_ that from Boost's documentation which "tells the library that values from different sources should be composed together". This basically means that if this attribute is missing, each call to `po::store` with a different source will overwrite the previously-stored values in the variable map. For example from Boost's `multiple_sources.cpp`:
+
+```C++
+po::options_description config("Configuration");
+config.add_options()
+  ("optimization", po::value<int>(&opt)->default_value(10),
+    "optimization level")
+  ("include-path,I",
+    po::value< vector<string> >()->composing(),
+    "include path");
+```
 
 The `cmd_options` library does not have this attribute and the behavior is equivalent to having this option set in the `program_options` library. This was a design decision based on several factors.
 
