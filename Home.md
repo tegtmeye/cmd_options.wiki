@@ -32,7 +32,8 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
        "Description of option that requires a string argument"),
 
      // accepts -i <arg> or -i The mapped value is an int with default 42
-     co::make_option(",i",co::value<int>().implicit(42),
+     // indexed by the 'meaning_of_life' key
+     co::make_option(",i,meaning_of_life",co::value<int>().implicit(42),
        "Description of option with an optional integer argument"),
 
      // accepts an operand in any position. The mapped value is a string
@@ -64,7 +65,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
         << co::any_cast<std::string>(i->second) << '\n';
     }
 
-    auto irange = vm.equal_range("i");
+    auto irange = vm.equal_range("meaning_of_life");
     for (auto i = irange.first; i != irange.second; ++i) {
       std::cout << i->first << " was given: "
       << co::any_cast<int>(i->second) << '\n';
@@ -85,10 +86,10 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
    > ./impatient --foo bar -i -i 99 -i -i 77 op1 op3 op2
 
    foo was given: bar
-   i was given: 42
-   i was given: 99
-   i was given: 42
-   i was given: 77
+   meaning_of_life was given: 42
+   meaning_of_life was given: 99
+   meaning_of_life was given: 42
+   meaning_of_life was given: 77
    operand_key was given: op1
    operand_key was given: op3
    operand_key was given: op2
@@ -108,7 +109,8 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
 This example source can be found under [examples/impatient.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/impatient.cc)
 
-A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. Additionally, for any key, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the long name is the mapped key in the variable map if it exists (GNU extended option handling), otherwise it is the short name (POSIX strict). For operands, the key is the one provided in the `make_operand` function.
+A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. Additionally, for any key, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the 
+third argument delimited by a comma in the option_spec is the mapped key if provided, the long_name if the mapped_key is not provided (GNU extended option handling) and the long_name is, and the short name otherwise (POSIX strict). For operands, the key is the one provided in the `make_operand` function.
 
 If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
 
