@@ -2,6 +2,46 @@
 namespace po = boost::program_options;
 ```
 
+### Implicit is not the same as default_value
+
+Boost provides the value-semantic `value<T>()->default_value(...)` as in:
+
+```C++
+...
+("config,c", 
+  po::value<string>(&config_file)->default_value("multiple_sources.cfg"),
+  "name of a file of a configuration.")
+```
+
+Using `default_value` ensures that the returned `variable_map` will _always_ contain the given key with the provided default value--even if the library never parses the option. This is very different from the behavior of `value<T>().implicit(...)` in `cmd_options` which allows option-arguments to be optional. For example:
+
+```C++
+co::make_option(",i,meaning_of_life",co::value<int>().implicit(42),
+    "Description of option with an optional integer argument"),
+```
+
+Which means that if the option is not given, the returned `co::variable_map` will not contain the `meaning_of_life` key. If it is given without an argument, the stored `co::variable_map` will be `42`. If an argument _is_ provided, it will be whatever is given.
+
+Although is not POSIX-conforming, it does conform to GNU long option syntax and very common across different utilities. To maintain POSIX conformance, simply do not use `implicit`.
+
+The convenience provided by Boost's `default_value` is appealing but ultimately is only suited for a narrow set of use-cases. For example, how does one know whether or not the option was provided with a value by the user or whether it was simply the default value? A more robust implementation would be to parse the given arguments and if the option was given, use it. If it wasn't given, use a predefined default value. For example:
+
+```C++
+co::options_group grp{
+  co::make_option("config,c",co::value<std::string>(),
+    "Name of a configuration file."),
+};
+
+co::variable_map vm = co::parse_arguments(...,config_grp);
+
+std::string config_file = "multiple_sources.cfg";
+auto range = vm.equal_range("config")'
+if(range.first != range.second)
+  config_file = (--range.second)->second;
+
+// use config_file...
+```
+
 ### Value Composing
 
 Boost's `program_options` has an attribute on `po::value<>` called _composing_ that from Boost's documentation which "tells the library that values from different sources should be composed together". This basically means that if this attribute is missing, each call to `po::store` with a different source will overwrite the previously-stored values in the variable map. For example from Boost's `multiple_sources.cpp`:
