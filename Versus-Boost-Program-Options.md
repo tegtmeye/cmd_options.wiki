@@ -64,7 +64,7 @@ desc.add_options()
 
 _"The "optimization" option shows two new features. First, we specify the address of the variable(&opt). After storing values, that variable will have the value of the option."_
 
-The `cmd_options` library does not directly support this behavior at this time. Although it shouldn't impact overall functionality as it ultimately just provides local access to a parsed value instead of accessing the value through the returned `po::variable_map`.
+The `cmd_options` library does not directly support this behavior at this time. Although it shouldn't impact overall functionality as it ultimately just provides local access to a parsed value instead of accessing the (potentially implicit) value through the returned `po::variable_map`.
 
 
 ### Multitoken
