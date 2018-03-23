@@ -129,5 +129,4 @@ _"For the last option, the value can span several tokens. For example, the follo
 test --help --compression 10 --verbose --email beadle@mars beadle2@mars
 ```
 
-The `multitoken` attribute on a `po::value<>` is not supported on purpose as it is not POSIX-conforming and the intention of the EZ interface is to conform to the POSIX and GNU extended options guidelines. In POSIX-conforming
-option syntax, `beadle2@mars` is strictly an operand in this context.
+The `multitoken` attribute on a `po::value<>` is not supported on purpose as it is not POSIX-conforming and the intention of the EZ interface is to conform to the POSIX and GNU extended options guidelines. In POSIX and GNU long option conforming syntax, `beadle2@mars` is strictly an operand in this context.
