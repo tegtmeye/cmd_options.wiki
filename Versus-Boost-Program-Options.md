@@ -47,6 +47,25 @@ In this example, instances of `--foo` given in the config file can be accessed u
 
 ### Direct Value Assignment
 
+Boost's `value<T>` accepts a reference to a value of type `T` as it' constructor thereby directly assigning the parsed value to the given reference. For example from Boost's documentation:
+
+```C++
+int opt;
+po::options_description desc("Allowed options");
+desc.add_options()
+    ("help", "produce help message")
+    ("optimization", po::value<int>(&opt)->default_value(10), 
+  "optimization level")
+    ("include-path,I", po::value< vector<string> >(), 
+  "include path")
+    ("input-file", po::value< vector<string> >(), "input file")
+;
+```
+
+_"The "optimization" option shows two new features. First, we specify the address of the variable(&opt). After storing values, that variable will have the value of the option."_
+
+The `cmd_options` library does not directly support this behavior at this time. Although it shouldn't impact overall functionality as it ultimately just provides local access to a parsed value instead of accessing the value through the returned `po::variable_map`.
+
 
 ### Multitoken
 
