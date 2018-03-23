@@ -44,3 +44,29 @@ vm = co::parse_arguments(argv+1,argv+argc,cmd_grp,vm);
 ```
 
 In this example, instances of `--foo` given in the config file can be accessed using the `cfg-foo` key and instances of `--foo` given in `main` can be accessed using the `cmd-foo` key. To mimic composing behavior from Boost's `program_options`, simply merge the contents of `cfg-foo` and `cmd-foo` together. To mimic the omission of the composing attribute, check the count of the `cmd-foo` keys. If non-zero, use the contents of the `cmd-foo` otherwise use the `cfg-foo` key. The value added by this approach is that users can inspect what came from where and whether or  not which store provided the final accepted values.
+
+### Direct Value Assignment
+
+
+### Multitoken
+
+Boost's `multitoken` attribute allows a single option to have multiple arguments. From Boost's documentation:
+
+```C++
+options_description desc;
+desc.add_options()
+    ("help", "produce help message")
+    ("compression", value<string>(), "compression level")
+    ("verbose", value<string>()->implicit_value("0"), "verbosity level")
+    ("email", value<string>()->multitoken(), "email to send to")
+    ;
+```
+
+_"For the last option, the value can span several tokens. For example, the following command line is OK:_"
+
+```Shell
+test --help --compression 10 --verbose --email beadle@mars beadle2@mars
+```
+
+The `multitoken` attribute on a `po::value<>` is not supported on purpose as it is not POSIX-conforming and the intention of the EZ interface is to conform to the POSIX and GNU extended options guidelines. In POSIX-conforming
+option syntax, `beadle2@mars` is strictly an operand in this context.
