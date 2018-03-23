@@ -11,6 +11,7 @@ Boost provides the value-semantic `value<T>()->default_value(...)` as in:
 ("config,c", 
   po::value<string>(&config_file)->default_value("multiple_sources.cfg"),
   "name of a file of a configuration.")
+...
 ```
 
 Using `default_value` ensures that the returned `variable_map` will _always_ contain the given key with the provided default value--even if the library never parses the option. This is very different from the behavior of `value<T>().implicit(...)` in `cmd_options` which allows option-arguments to be optional. For example:
