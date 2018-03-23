@@ -130,3 +130,17 @@ test --help --compression 10 --verbose --email beadle@mars beadle2@mars
 ```
 
 The `multitoken` attribute on a `po::value<>` is not supported on purpose as it is not POSIX-conforming and the intention of the EZ interface is to conform to the POSIX and GNU extended options guidelines. In POSIX and GNU long option conforming syntax, `beadle2@mars` is strictly an operand in this context.
+
+A reasonable, POSIX-conforming alternative would be to just enclose the entire email list in quotes so that it is a single option-argument and either 1) split the list after the options have been parsed (preferred) or 2) provide a custom value handler to split the email into a sequence (see advanced interface). For example:
+
+```C++
+co::options_group grp{
+    co::make_option("email",co::value<std::string>(),
+      "email to send to")
+};
+
+vm = co::parse_arguments(argv+1,argv+argc,grp,vm);
+
+// split/parse/tokenize the string containing multiple
+// emails given --email "beadle@mars beadle2@mars" 
+```
