@@ -35,6 +35,7 @@ co::options_group grp{
 
 co::variable_map vm = co::parse_arguments(...,config_grp);
 
+// "multiple_sources.cfg" is the default
 std::string config_file = "multiple_sources.cfg";
 auto range = vm.equal_range("config")'
 if(range.first != range.second)
