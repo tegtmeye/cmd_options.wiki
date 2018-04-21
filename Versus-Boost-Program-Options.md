@@ -45,6 +45,9 @@ if(range.first != range.second)
 ```
 
 This allows almost all reasonable use-cases while adding only a slight additional burden (std::multimap access notwithstanding).
+
+Another option would be to pre-populate a `co::variable_map` with all of the default values and provide it to `co::parse_arguments`. The returned `co::variable_map` could then be accessed knowing that it will always contain the required default keys.
+
 ### Value Composing
 
 Boost's `program_options` has an attribute on `po::value<>` called _composing_ that from Boost's documentation which "tells the library that values from different sources should be composed together". This basically means that if this attribute is missing, each call to `po::store` with a different source will overwrite the previously-stored values in the variable map. For example from Boost's `multiple_sources.cpp`:
