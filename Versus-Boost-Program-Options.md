@@ -93,7 +93,7 @@ In this example, instances of `--foo` given in the config file can be accessed u
 
 ### Direct Value Assignment
 
-Boost's `value<T>` accepts a reference to a value of type `T` as it' constructor thereby directly assigning the parsed value to the given reference. For example from Boost's documentation:
+Boost's `value<T>` accepts a pointer to a value of type `T` in it's constructor thereby directly assigning the parsed value to the given reference. For example from Boost's documentation:
 
 ```C++
 int opt;
@@ -110,7 +110,25 @@ desc.add_options()
 
 _"The "optimization" option shows two new features. First, we specify the address of the variable(&opt). After storing values, that variable will have the value of the option."_
 
-The `cmd_options` library does not directly support this behavior at this time. Although it shouldn't impact overall functionality as it ultimately just provides local access to a parsed value instead of accessing the (potentially implicit) value through the returned `po::variable_map`.
+The `cmd_options` library also supports this feature but also allows an arbitrary function callback to be supplied. For example:
+
+```C++
+int n = 99;
+std::string bar_val = "****";
+
+co::options_group grp{
+    co::make_option("foo,f",co::value<int>([&](int _n){n=_n+1;}),
+      "Description of the 'foo' option"),
+    co::make_option("bar,b",co::value<std::string>(&bar_val),
+      "Description of the 'bar' option")
+};
+
+// assume given --foo 42 --bar hello_world
+co::variable_map vm = co::parse_arguments(...,grp);
+
+assert(n == 100);
+assert(bar_val == "hello_world");
+```
 
 
 ### Multitoken
