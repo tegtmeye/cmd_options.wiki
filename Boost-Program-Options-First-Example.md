@@ -1,4 +1,4 @@
-The documentation for Boost's **program_options** provides a simple first example for how to use the library. As of this writing, it could be found under `example/first.cpp` in **program_options** source tree. This example handles two options. An equivalent version using the **cmd_options** library can be found under [examples/co_first.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_first.cc).
+The documentation for Boost's **program_options** provides a simple first example for how to use the library. As of this writing, it could be found under `example/first.cpp` in the **program_options** source tree. This example handles two options. An equivalent version using the **cmd_options** library can be found under [examples/co_first.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_first.cc).
 
 This example is approximately the same number of lines of code and complexity between the two libraries. Major differences between the two are:
 
