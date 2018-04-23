@@ -19,7 +19,7 @@ This example is approximately the same number of lines of code and complexity be
    std::cout << "Allowed options\n" << co::to_string(grp) << "\n";
    ```
 
-1. The `--compression` option can only be provided once. In **program_options** this is controlled by providing a non-std::vector type in `po::value` (line 23). In **cmd_options** this is controlled by setting the number of occurrences on the option's constraints (line 40). Incidentally, by specifying a `std::vector<double>` as the type in `po::value` means that `--compression` can be specified more than once but there is no way to restrict it to an exact number of times other than to query the size of the resulting vector after parsing is complete.
+1. Both options can only be provided once. In **program_options** `--help` is only allowed once by default and `--compression` is controlled by providing a non-std::vector type in `po::value`. In **cmd_options** this is controlled by setting the number of occurrences on the option's constraints. Incidentally, it isn't clear how to allow an option without a value more than once in **program_options**. Additionally, by specifying a `std::vector<double>` as the type in `po::value` means that `--compression` can be specified more than once but there is no way to restrict it to an exact number of times other than to query the size of the resulting vector after parsing is complete.
 
 
    **program_options**:
