@@ -53,7 +53,7 @@ This example is approximately the same number of lines of code and complexity be
    co::variable_map vm = co::parse_arguments(argv+1,argv+argc,grp);
    ```
 
-1. Access to the stored values is fundamentally different between the two libraries with **program_options** having the edge for this simple example. Both use an `any_cast` interface to extract the stored value but the `variable_map` container is very different. The interface of `po::variable_map` generally mimics a `std::map` whereas `co::variable_map` IS a `std::multi map`. There are concrete advantages is storing the results in a one-to-many associative container but the syntax to access the results is not one of them. As stated in the [Design Philosophy](Introduction#design-philosophy), for better or worse the library uses standard C++ types and containers wherever possible, even if that means some less-than ideal interfaces. 
+1. Access to the stored values is fundamentally different between the two libraries with **program_options** having the edge for this simple example. Both use an `any_cast` interface to extract the stored value but the `variable_map` container is very different. The interface of `po::variable_map` generally mimics a `std::map` whereas `co::variable_map` IS a `std::multimap`. There are concrete advantages is storing the results in a one-to-many associative container but the syntax to access the results is not one of them. As stated in the [Design Philosophy](Introduction#design-philosophy), for better or worse the library uses standard C++ types and containers wherever possible, even if that means some less-than ideal interfaces. 
 
    **program_options**:
    ```
