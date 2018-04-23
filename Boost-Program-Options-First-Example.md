@@ -2,7 +2,7 @@ The documentation for Boost's **program_options** provides a simple first exampl
 
 This example is approximately the same number of lines of code and complexity between the two libraries. Major differences between the two are:
 
-1. The `co::options_group` cannot be named like `po:options_description` as the `co::options_group` is simply a C++ STL container. The equivalent functionality is achieved by simply including the name in the out function in line 46. Outputting the descriptions are also different. **program_options** overloads the `po::options_description` where **cmd_options** provides a `co::to_string` function.
+1. The `co::options_group` cannot be named like `po:options_description` as the `co::options_group` is simply a C++ STL container. The equivalent functionality is achieved by simply including the name in the out function. Outputting the descriptions are also different. **program_options** overloads the `po::options_description` where **cmd_options** provides a `co::to_string` function.
 
    **program_options**:
    ```
