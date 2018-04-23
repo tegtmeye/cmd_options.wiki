@@ -1,4 +1,4 @@
-_"Make easy things easy and hard things possible..."_
+_"Make simple things easy and hard things possible..."_
 
 The `cmd_options` library is a small library for parsing command options. Command options are traditionally what one would think of being passed to the `main` function in `argv`---but it doesn't have to be. These typically represent values that are set or enabled/disabled as runtime configurations. The `cmd_options` library is designed for easy specification and handling of the `argv` array but it also can be used for general-purpose key/value validation. There are two APIs exposed in the library, the [EZ Interface](EZ-Interface) and a low-level [Advanced Interface](Advanced-Interface). For most applications of parsing the `argv` array passed to main as runtime configuration, the EZ Interface should cover all but the most uncommon use-cases. For advanced handling or cases with very non-standard syntax, the Advanced Interface can be used to handle most anything. The EZ and the Advanced Interface can be used seamlessly together within the same parse as the EZ Interface is simply a convenience formatting veneer over the Advanced Interface.
 
