@@ -1,6 +1,6 @@
 The documentation for Boost's **program_options** provides a simple first example for how to use the library. As of this writing, it could be found under `example/first.cpp` in the **program_options** source tree. This example handles two options. An equivalent version using the **cmd_options** library can be found under [examples/co_first.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_first.cc).
 
-This example is approximately the same number of lines of code and complexity between the two libraries. Major differences between the two are:
+This example is approximately the same number of lines of code and complexity between the two libraries. Major differences between them are:
 
 1. The `co::options_group` cannot be named like `po:options_description` as the `co::options_group` is simply a C++ STL container. The equivalent functionality is achieved by simply including the name in the out function. Outputting the descriptions are also different. **program_options** overloads the `po::options_description` where **cmd_options** provides a `co::to_string` function.
 
