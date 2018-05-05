@@ -65,3 +65,23 @@ This example is approximately the same number of lines of code and complexity be
      co::make_option("input-file",co::value<std::string>())
    };
    ```
+
+1. Unlike **program_options**, there is no built-in support for reading configuration files in **cmd_options**. This is on [purpose](Versus-Boost-Program-Options#no-built-in-configuration-file-parser) but a simplistic configuration file parser is shown in this example.
+
+   **program_options**:
+   ```
+   store(parse_config_file(ifs, config_file_options), vm);
+   notify(vm);
+   ```
+
+   **cmd_options**:
+   ```
+   // no config parsing functionality as part of cmd_options. Use a simple
+   // config file scheme that simply pulls in args delimited by whitespace
+   std::string arg;
+   std::vector<std::string> config_vec;
+   while((ifs >> arg))
+     config_vec.push_back(arg);
+
+   vm = co::parse_arguments(config_vec.begin(),config_vec.end(),config,vm);
+   ```
