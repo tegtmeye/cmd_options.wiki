@@ -34,3 +34,34 @@ This example is approximately the same number of lines of code and complexity be
          "optimization level", co::constrain().occurrences(0,1)),
    ```
 
+1. In **program_options**, there is a third `po::options_description` created containing options that should not be shown to the user. This is not necessary in **cmd_options** as hidden options are directly supported by simply not including the description parameter in `co::make_option`. As an aside, in **program_options** an operand and an option can share the same `variable_map` key which can be useful. It isn't clear how the library behaves when the `composing` attribute is used or not on the option however. In **cmd_options**, `variable_map` keys can be specified for each option and operand and can be freely duplicated as needed.
+
+   **program_options**:
+   ```
+   // Hidden options, will be allowed both on command line and
+   // in config file, but will not be shown to the user.
+   po::options_description hidden("Hidden options");
+   hidden.add_options()
+     ("input-file", po::value< vector<string> >(), "input file")
+       ;
+
+   po::options_description cmdline_options;
+   cmdline_options.add(generic).add(config).add(hidden);
+
+   po::options_description config_file_options;
+   config_file_options.add(config).add(hidden);
+
+   po::options_description visible("Allowed options");
+   visible.add(generic).add(config);
+   ```
+
+   **cmd_options**:
+   ```
+   // Declare a group of options that will be
+   // allowed both on command line and in a config file. The 'input-file'
+   // parameter is hidden
+   co::options_group config{
+     ...
+     co::make_option("input-file",co::value<std::string>())
+   };
+   ```
