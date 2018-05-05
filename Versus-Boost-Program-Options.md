@@ -166,3 +166,8 @@ vm = co::parse_arguments(argv+1,argv+argc,grp,vm);
 // split/parse/tokenize the string containing multiple
 // emails given --email "beadle@mars beadle2@mars" 
 ```
+
+### No built in configuration file parser
+
+There is no built in configuration file parser in **cmd_options** and it is unlikely that there will be one in the future. This is on purpose.
+
