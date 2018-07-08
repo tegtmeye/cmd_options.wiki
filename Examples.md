@@ -6,7 +6,7 @@ A quick start example discussed on the [Home](Home) page is found under [example
 
 ## Parsing Multiple Arguments
 
-There are multiple ways to parse multiple arguments depending on the need. Three different was are discussed under [Parsing Arguments](Parsing-Arguments).
+There are several ways to parse multiple arguments depending on the need. Three different methods are discussed under [Parsing Arguments](Parsing-Arguments).
 
 1. The first example demonstrates how to parse multiple sources using a single, monolithic `co::options_group` and is discussed on the [Parsing Argument](Parsing-Arguments#first-scenario) page is found under [examples/scenario1.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/scenario1.cc).
 1. The second example demonstrates how to parse multiple sources when the `co::variable_map` must be in a valid state along the way but it is considered incomplete until the final arguments parsed. This scenario is discussed on the [Parsing Argument](Parsing-Arguments#second-scenario) page is found under [examples/scenario2.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/scenario2.cc).
