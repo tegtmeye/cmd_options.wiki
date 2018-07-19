@@ -86,4 +86,4 @@ This example is approximately the same number of lines of code and complexity be
    vm = co::parse_arguments(config_vec.begin(),config_vec.end(),config,vm);
    ```
 
-[Previous: Boost Program Options First Example](Boost-Program-Options-First-Example) | [Next: For Boost program_options Users](Versus-Boost-Program-Options)
+[Previous: Boost Program Option Groups](Boost-Program-Option-Groups) | [Next: For Boost program_options Users](Versus-Boost-Program-Options)
