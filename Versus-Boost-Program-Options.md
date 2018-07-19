@@ -25,7 +25,7 @@ Which means that if the option is not given, the returned `co::variable_map` wil
 
 Although not POSIX-conforming, it does conform to GNU long option syntax and is very common across different utilities in the real world. To maintain POSIX conformance, simply do not use `implicit`.
 
-The convenience provided by Boost's `default_value` is appealing but ultimately is only suited for a narrow set of use-cases. For example, how does one know whether or not the option was provided with a value by the user or whether it was simply the default value? To generate an error message perhaps. Boost does provide a mechanism to issue a callback that could solve this problem but gets clunky fast and likely negates any simplicity provided by the `default_value` functionality. A more robust implementation would be to parse the given arguments and if the option was given, use it. If it wasn't given, use a predefined default value. For example:
+The convenience provided by Boost's `default_value` is appealing but ultimately is only suited for a narrow set of use-cases. An example of where `default_value` causes issues is when one needs to know whether or not the option was provided with a value by the user or whether it was simply the default value? To generate an error message perhaps. Boost does provide a mechanism to issue a callback that could solve this problem but gets clunky fast and likely negates any simplicity provided by the `default_value` functionality. A more robust implementation would be to parse the given arguments and if the option was given, use it. If it wasn't given, use a predefined default value. To be fair, this alternative can also be used in **program_options**. For example:
 
 ```C++
 co::options_group grp{
@@ -37,9 +37,9 @@ co::variable_map vm = co::parse_arguments(...,config_grp);
 
 // "multiple_sources.cfg" is the default
 std::string config_file = "multiple_sources.cfg";
-auto range = vm.equal_range("config")'
-if(range.first != range.second)
-  config_file = (--range.second)->second;
+auto &&result = vm.lower_bound("config")'
+if(result != vm.end())
+  config_file = co::any_cast<std::string>(result->second);
 
 // use config_file...
 ```
@@ -170,4 +170,3 @@ vm = co::parse_arguments(argv+1,argv+argc,grp,vm);
 ### No built in configuration file parser
 
 There is no built in configuration file parser in **cmd_options** and it is unlikely that there will be one in the future. This is on purpose.
-
