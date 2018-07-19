@@ -8,7 +8,7 @@
 1. [Advanced Interface](Advanced-Interface)
 1. [Error handling.](Error-Handling)
 1. [Examples](Examples)
-   1. Boost Program Option Equivalent
+   1. Boost Equivalent
       1. [First Example](Boost-Program-Options-First-Example)
       1. [Option Groups](Boost-Program-Option-Groups)
       1. [Multiple Sources](Boost-Program-Options-Multiple-Sources)
