@@ -167,6 +167,62 @@ vm = co::parse_arguments(argv+1,argv+argc,grp,vm);
 // emails given --email "beadle@mars beadle2@mars" 
 ```
 
+### Arguments to implicit options are POSIX/GNU conforming
+
+When using an implicit value in **program_options** the syntax is not POSIX/GNU conforming. For example, given:
+
+```
+int vlevel = 0;
+po::options_description desc("Allowed options");
+desc.add_options()
+    ("help", "produce help message")
+    ("optimization,o", po::value<int>(),
+          "optimization level")
+    ("verbose,v", po::value<int>(&vlevel)->implicit_value(1),
+          "enable verbosity (optionally specify level)")
+```
+
+For some command line program `foo`, accepted syntax for the `optimization` switch are:
+
+```
+foo -o 42
+```
+
+and
+
+```
+foo -o42
+```
+
+But for the `verbose` option, the presence of the `implicit_value` means that a separate argument to the option is no longer accepted. For example given the program `foo`:
+
+```
+foo -v 1001
+```
+
+The '1001' here is interpreted as an operand and not the argument to `-v` so the value of `vlevel` remains `0`. To actually specify an argument to the option, you must use the long syntax:
+
+```
+foo -v1001
+```
+
+```
+foo --verbose=1001
+```
+
+It isn't clear if this is the intended behavior of **program_options** or a bug but in any case, **cmd_options** works as expected. That is:
+
+```
+1> foo -v
+2> foo -v 1001
+3> foo -v1001
+4> foo --verbose
+5> foo --verbose 1001
+6> foo --verbose=1001
+```
+
+In cases `1` and `4`, verbosity is the implicit value whereas all others it is `1001`.
+
 ### No built in configuration file parser
 
 There is no built in configuration file parser in **cmd_options** and it is unlikely that there will be one in the future. This is on purpose.
