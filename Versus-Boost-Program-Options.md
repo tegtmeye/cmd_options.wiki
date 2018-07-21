@@ -1,6 +1,6 @@
 Here is a list of major differences or things that may trip up someone transitioning from Boost's **program_options**.
 
-1. [Implicit is not the same as default_value](Versus-Boost-Program-Options/#implicit-is-not-the-same-as-default_value)
+1. [Implicit is not the same as default_value](#implicit-is-not-the-same-as-default_value)
 
 ```C++
 namespace po = boost::program_options;
