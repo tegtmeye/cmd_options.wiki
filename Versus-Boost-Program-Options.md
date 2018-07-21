@@ -1,10 +1,17 @@
-Here is a list of major differences or things that may trip up someone transitioning from Boost's **program_options**.
-
-1. [Implicit is not the same as default_value](#implicit-is-not-the-same-as-default_value)
+Here is a list of differences, features, omissions on purpose, or things for someone transitioning from Boost's **program_options**. As before, namespace shortcuts are provided for readability. 
 
 ```C++
+namespace co = cmd_options;
 namespace po = boost::program_options;
 ```
+
+
+1. [Implicit is not the same as default_value](#implicit-is-not-the-same-as-default_value)
+1. [Value Composing is Not Supported](#value-composing-is-not-supported)
+1. [Direct Value Assignment Accepts Functions](#direct-value-assignment-accepts-functions)
+1. [There is No Such Thing as Multitoken](#there-is-no-such-thing-as-multitoken)
+1. [Arguments to implicit options are POSIX/GNU conforming](#arguments-to-implicit-options-are-posixgnu-conforming)
+1. [No built in configuration file parser](#no-built-in-configuration-file-parser)
 
 ### Implicit is not the same as default_value
 
@@ -52,7 +59,7 @@ This allows almost all reasonable use-cases while adding only a slight additiona
 
 Another option would be to pre-populate a `co::variable_map` with all of the default values and provide it to `co::parse_arguments`. The returned `co::variable_map` could then be accessed knowing that it will always contain the required default keys.
 
-### Value Composing
+### Value Composing is Not Supported
 
 Boost's `program_options` has an attribute on `po::value<>` called _composing_ that from Boost's documentation which "tells the library that values from different sources should be composed together". This basically means that if this attribute is missing, each call to `po::store` with a different source will overwrite the previously-stored values in the variable map. For example from Boost's `multiple_sources.cpp`:
 
@@ -95,7 +102,7 @@ vm = co::parse_arguments(argv+1,argv+argc,cmd_grp,vm);
 
 In this example, instances of `--foo` given in the config file can be accessed using the `cfg-foo` key and instances of `--foo` given in `main` can be accessed using the `cmd-foo` key. To mimic composing behavior from Boost's `program_options`, simply merge the contents of `cfg-foo` and `cmd-foo` together. To mimic the omission of the composing attribute, check the count of the `cmd-foo` keys. If non-zero, use the contents of the `cmd-foo` otherwise use the `cfg-foo` key. The value added by this approach is that users can inspect what came from where and whether or  not which store provided the final accepted values.
 
-### Direct Value Assignment
+### Direct Value Assignment Accepts Functions
 
 Boost's `value<T>` accepts a pointer to a value of type `T` in it's constructor thereby directly assigning the parsed value to the given reference. For example from Boost's documentation:
 
@@ -135,7 +142,7 @@ assert(bar_val == "hello_world");
 ```
 
 
-### Multitoken
+### There is No Such Thing as Multitoken
 
 Boost's `multitoken` attribute allows a single option to have multiple arguments. From Boost's documentation:
 
