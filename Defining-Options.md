@@ -74,6 +74,34 @@ Where:
    vm = co::parse_arguments(grp2,...); // OK value is 99
    ```
 
+   **Note**
+
+   POSIX explicitly prohibits options with optional arguments:
+
+   ```
+   12.2 Utility Syntax Guidelines
+
+   Guideline 7:
+   Option-arguments should not be optional.
+   ```
+
+   This behavior is allowed under GNU but as of this writing, the behavior is poorly documented. In **cmd_options**, the behavior follows GNU, which Boost's **program_options** also follows. This specialized behavior is due to the ambiguity that is created with optional arguments. For example, suppose the utility `foo` takes a single option with a optional argument `--opt or -o`. This utility also takes an operand. Now consider the command line invocation:
+
+   ```bash
+   > foo --opt bar
+   ```
+
+   In this case, is `bar` the optional argument to `--opt` or is it an operand?
+
+   GNU chooses to handle this ambiguity by requiring that a *packed* option be used as the only way to supply an argument to such an option. For example:
+
+   ```bash
+   > foo --opt bar # --opt has no arg, bar is an operand
+   > foo --opt=arg bar # --opt's argument is 'arg', bar is an operand
+   > foo -o bar # -o has no arg, bar is an operand
+   > foo -oarg bar # -o's argument is 'arg', bar is an operand
+   ```
+
 * **ext_desc** If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
 
 * **constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
