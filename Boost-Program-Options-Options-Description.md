@@ -1,0 +1,3 @@
+The documentation for Boost's program_options provides an example that accepts various options but also introduces operands. As of this writing, it could be found under `example/options_descriptions.cpp` in the **program_options** source tree. An equivalent version using the **cmd_options** library can be found under [examples/co_options_descriptions.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_options_description.cc).
+
+This example is approximately the same number of lines of code and complexity between the two libraries. Some basic differences between the two libraries are discussed in the previous examples. Additional differences found in this example are:
