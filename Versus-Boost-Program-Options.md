@@ -10,7 +10,6 @@ namespace po = boost::program_options;
 1. [Value Composing is Not Supported](#value-composing-is-not-supported)
 1. [Direct Value Assignment Accepts Functions](#direct-value-assignment-accepts-functions)
 1. [There is No Such Thing as Multitoken](#there-is-no-such-thing-as-multitoken)
-1. [Arguments to implicit options are POSIX/GNU conforming](#arguments-to-implicit-options-are-posixgnu-conforming)
 1. [No built in configuration file parser](#no-built-in-configuration-file-parser)
 
 ### Implicit is not the same as default_value
@@ -177,62 +176,6 @@ vm = co::parse_arguments(argv+1,argv+argc,grp,vm);
 // split/parse/tokenize the string containing multiple
 // emails given --email "beadle@mars beadle2@mars" 
 ```
-
-### Arguments to implicit options are POSIX/GNU conforming
-
-When using an implicit value in **program_options** the syntax is not POSIX/GNU conforming. For example, given:
-
-```
-int vlevel = 0;
-po::options_description desc("Allowed options");
-desc.add_options()
-    ("help", "produce help message")
-    ("optimization,o", po::value<int>(),
-          "optimization level")
-    ("verbose,v", po::value<int>(&vlevel)->implicit_value(1),
-          "enable verbosity (optionally specify level)")
-```
-
-For some command line program `foo`, accepted syntax for the `optimization` switch are:
-
-```
-foo -o 42
-```
-
-and
-
-```
-foo -o42
-```
-
-But for the `verbose` option, the presence of the `implicit_value` means that a separate argument to the option is no longer accepted. For example given the program `foo`:
-
-```
-foo -v 1001
-```
-
-The '1001' here is interpreted as an operand and not the argument to `-v` so the value of `vlevel` remains `0`. To actually specify an argument to the option, you must use the long syntax:
-
-```
-foo -v1001
-```
-
-```
-foo --verbose=1001
-```
-
-It isn't clear if this is the intended behavior of **program_options** or a bug but in any case, **cmd_options** works as expected. That is:
-
-```
-1> foo -v
-2> foo -v 1001
-3> foo -v1001
-4> foo --verbose
-5> foo --verbose 1001
-6> foo --verbose=1001
-```
-
-In cases `1` and `4`, verbosity is the implicit value whereas all others it is `1001`.
 
 ### No built in configuration file parser
 
