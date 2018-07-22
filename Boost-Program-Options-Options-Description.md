@@ -7,13 +7,13 @@ This example is approximately the same number of lines of code and complexity be
    **program_options**:
    ```
    ...
-  ("listen,l", po::value<int>(&portnum)->implicit_value(1001)
+   ("listen,l", po::value<int>(&portnum)->implicit_value(1001)
         ->default_value(0,"no"),
         "listen on a port.")
    ...
    ```
 
-Since **cmd_options** does not support the functionality of a *default value* on [purpose](Versus-Boost-Program-Options#implicit-is-not-the-same-as-default_value), to print any such default value implemented outside of the library needs to be placed in the option's long description.
+   Since **cmd_options** does not support the functionality of a *default value* on [purpose](Versus-Boost-Program-Options#implicit-is-not-the-same-as-default_value), to print any such default value implemented outside of the library needs to be placed in the option's long description.
 
    **cmd_options**:
    ```
