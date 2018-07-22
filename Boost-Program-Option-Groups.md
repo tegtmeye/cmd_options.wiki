@@ -22,7 +22,7 @@ This example is approximately the same number of lines of code and complexity be
    ...
    ```
 
-2. There is no `visible` `options_group` because printing the groups is decoupled from the aggregation. That is to say, there is no need to create a new `options_group` containing the `general` and `gui` group for the purposes of printing.
+1. There is no `visible` `options_group` because printing the groups is decoupled from the aggregation. That is to say, there is no need to create a new `options_group` containing the `general` and `gui` group for the purposes of printing.
 
    **program_options**:
    ```
@@ -31,5 +31,7 @@ This example is approximately the same number of lines of code and complexity be
    visible.add(general).add(gui);
    ...
    ```
+
+1. The parsing behavior in **program_options** when there are optional, option-arguments could be interpreted as different than expected
 
 [Previous: Boost Program Options First Example](Boost-Program-Options-First-Example) | [Next: Boost Program Options Multiple Sources](Boost-Program-Options-Multiple-Sources)
