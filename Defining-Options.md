@@ -85,7 +85,7 @@ Where:
    Option-arguments should not be optional.
    ```
 
-   This behavior is allowed under GNU but as of this writing, the behavior is poorly documented. In **cmd_options**, the behavior follows GNU, which Boost's **program_options** also follows. This specialized behavior is due to the ambiguity that is created with optional arguments. For example, suppose the utility `foo` takes a single option with a optional argument `--opt or -o`. This utility also takes an operand. Now consider the command line invocation:
+   This behavior is a GNU extension but as of this writing, the behavior is poorly documented in GNU's option syntax manuals. In **cmd_options**, the behavior follows GNU, which Boost's **program_options** also follows. This specialized behavior is due to the ambiguity that is created with optional arguments. For example, suppose the utility `foo` takes a single option with a optional argument `--opt or -o`. This utility also takes an operand. Now consider the command line invocation:
 
    ```bash
    > foo --opt bar
