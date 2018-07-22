@@ -32,6 +32,4 @@ This example is approximately the same number of lines of code and complexity be
    ...
    ```
 
-1. The parsing behavior in **program_options** when there are optional, option-arguments could be interpreted as different than expected
-
 [Previous: Boost Program Options First Example](Boost-Program-Options-First-Example) | [Next: Boost Program Options Multiple Sources](Boost-Program-Options-Multiple-Sources)
