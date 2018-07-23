@@ -13,5 +13,6 @@
       1. [Option Groups](Boost-Program-Option-Groups)
       1. [Multiple Sources](Boost-Program-Options-Multiple-Sources)
       1. [Options Description](Boost-Program-Options-Options-Description)
+      1. [Regex](Boost-Program-Options-Regex)
 1. [For Boost program_options Users](Versus-Boost-Program-Options)
 1. [FAQ](FAQ)
