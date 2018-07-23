@@ -1,0 +1,3 @@
+The documentation for Boost's program_options provides an example that demonstrates how to accept custom types as stored values in the `variable_map` as well as validating option argument input. As of this writing, it could be found under `example/regex.cpp` in the **program_options** source tree. An equivalent version using the **cmd_options** library can be found under [examples/co_regex.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_regex.cc).
+
+This example is approximately the same number of lines of code and complexity between the two libraries. Some basic differences between the two libraries are discussed in the previous examples. Additional differences found in this example are:
