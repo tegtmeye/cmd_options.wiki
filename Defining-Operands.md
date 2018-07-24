@@ -2,9 +2,9 @@ Operand creation using the EZ Interface is analogous to defining options in that
 
 `make_operand(mapped_key,[value],[constraints]);`
 
-Where:
+## mapped_key
 
-* **mapped_key** The mapped_key is the key string to be used in the resulting `co::variable_map` after parsing. It must be present but can be any value including the mapped_key given in some other `make_operand`.
+**mapped_key** The mapped_key is the key string to be used in the resulting `co::variable_map` after parsing. It must be present but can be any value including the mapped_key given in some other `make_operand`.
 
    For example:
 
@@ -21,7 +21,9 @@ Where:
    std::size_t num = vm.count("my_operand_key");
    ```
 
-* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+## value
+
+**value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
@@ -29,6 +31,7 @@ Where:
      typedef T value_type;
 
      value<T> & implicit(const T &val);
+     ... 
    };
    ```
 
@@ -63,7 +66,11 @@ Where:
    vm = co::parse_arguments(grp3,...);
    ```
 
-* **constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
+   The `value` type also supports other functionality including constraints on the number of occurrences, where they are specified in the ordering, mutual (in)exclusion, and callbacks. For a complete guide, see [Option and Operand Values](Option-And-Argument-Values).
+
+## constraints
+
+**constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
 
    ```C++
    struct constrain {
