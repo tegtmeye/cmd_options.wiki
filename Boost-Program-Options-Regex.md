@@ -1,4 +1,4 @@
-The documentation for Boost's program_options provides an example that demonstrates how to accept custom types as stored values in the `variable_map` as well as validating option argument input. As of this writing, it could be found under `example/regex.cpp` in the **program_options** source tree. An equivalent version using the **cmd_options** library can be found under [examples/co_regex.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_regex.cc).
+The documentation for Boost's **program_options** provides an example that demonstrates how to accept custom types as stored values in the `variable_map` as well as validating option argument input. As of this writing, it could be found under `example/regex.cpp` in the **program_options** source tree. An equivalent version using the **cmd_options** library can be found under [examples/co_regex.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_regex.cc).
 
 This example is approximately the same number of lines of code and complexity between the two libraries. Some basic differences between the two libraries are discussed in the previous examples. Additional differences found in this example are:
 
@@ -55,7 +55,7 @@ This example is approximately the same number of lines of code and complexity be
    }
    ```
 
-  In **cmd_options**, there are also two ways to handle translation of custom types. For full documentation on this functionality provided by the EZ Interface see [Custom Types](Custom-Types). Although not a direct comparison, this example uses overloading `operator>>` and `operator<<` as it is generally the preferred method and it illustrates error propagation. To handle a custom type, simply provide an appropriately overloaded `operator>>` and `operator<<`. The output `operator<<` is needed because the EZ Interface provides automatic support for descriptions of implicit values.
+   In **cmd_options**, there are also two ways to handle translation of custom types. For full documentation on this functionality provided by the EZ Interface see [Custom Types](Custom-Types). Although not a direct comparison, this example uses overloading `operator>>` and `operator<<` as it is generally the preferred method and it illustrates an easy error pitfall. To handle a custom type, simply provide an appropriately overloaded `operator>>` and `operator<<`. The output `operator<<` is needed because the EZ Interface provides automatic support for descriptions of implicit values.
 
    **cmd_options**:
    ```C++
@@ -83,6 +83,32 @@ This example is approximately the same number of lines of code and complexity be
    }
    ```
 
-   This example illustrates an important aspect of translation--error propagation. Notice that a temporary string `s` is created using `std::istreambuf_iterator` rather than using `in >> s;`. A source of error is forgetting that the *entire* contents of `in` must be consumed and not just the first whitespace-separated token. If an error is discovered, throw the appropriate exception from within the overloaded `operator>>`. The EZ Interface will wrap the exception in a `co::invalid_argument_error` which also contains the operator or operand position as well as the total argument number that can be used in user diagnostic messages. See [Error Handling](Error-Handling) for further information.
+   This example illustrates an important aspect of translation--error handling propagation. Notice that a temporary string `s` is created using `std::istreambuf_iterator` rather than using `in >> s;`. A source of error is forgetting that the *entire* contents of `in` must be consumed and not just the first whitespace-separated token. If an error is discovered, throw the appropriate exception from within the overloaded `operator>>`. The EZ Interface will wrap the exception in a `co::invalid_argument_error` which also contains the operator or operand position as well as the total argument number that can be used in user diagnostic messages. See [Error Handling](Error-Handling) for further information.
 
+   Another mechanism for translating the argument into a custom type is available in the EZ Interface similar to the one used in the **program_options** example. In **cmd_options**, this mechanism is intended to be used when overloading `operator>>` is unavailable or when dealing with [Unicode](Unicode-Support). Basically, just provide an overloaded version of the `co::convert_value<>` template with your custom type with static `from_string` and `to_string` member functions. The library calls these functions when translating needs to take place. The built-in version simply calls `operator<<` and `operator>>`. That is to say:
+
+      1. Translation needs to take place. `co::convert_value<T>::from_string` is called. 
+      1. If a user-defiend, overloaded version exists, it will be chosen, else
+      1. If one doesn't exist, the built-in one will be called that simply calls `operator>>`, else
+      1. If a user-defined, overloaded `operator>>` exists, it will be chosen, else
+      1. Compilation error
+
+   See [Custom Type Support](Custom-Type-Support) for full documentation but an equivalent translation for this example is:
+
+   ```C++
+   template<>
+   struct co::convert_value< magic_number > {
+     static magic_number from_string(const std::string &str)
+     {
+       ...
+     }
+
+     static void to_string(std::string &str, const magic_number &val)
+     {
+       ...
+     }
+   };
+   ```
+
+   
 [Previous: Boost Program Options Options Description](Boost-Program-Options-Options-Description) | [Next: ??]()
