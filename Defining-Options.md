@@ -2,9 +2,9 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
 `make_option(opt_spec,[value],[ext_desc],[constraints],[delim]);`
 
-Where:
+## opt_spec
 
-* **opt_spec** is a character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept `--long_opt` or `-short_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length while the `short_opt` must be a single character. The value must be be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) other than the _delimiter_ which by default is the ASCII comma. Either the `long_opt` or the `short_opt` may be omitted but at least one must be present. The value of `mapped_key` can be any valid character string within the current character encoding. If `mapped_key` was provided, it is the key to which the option may be accessed in the resulting `co::variable_map`. If `mapped_key` was omitted, then the key is the `long_opt` without the `--` prefix if it was given. Otherwise it is the `short_opt`.
+**opt_spec** is a character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept `--long_opt` or `-short_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length while the `short_opt` must be a single character. The value must be be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) other than the _delimiter_ which by default is the ASCII comma. Either the `long_opt` or the `short_opt` may be omitted but at least one must be present. The value of `mapped_key` can be any valid character string within the current character encoding. If `mapped_key` was provided, it is the key to which the option may be accessed in the resulting `co::variable_map`. If `mapped_key` was omitted, then the key is the `long_opt` without the `--` prefix if it was given. Otherwise it is the `short_opt`.
 
    For example, the following accepts either `--foo` or `-f`.
 
@@ -23,7 +23,9 @@ Where:
    std::size_t n_foo = vm.count("foo-key"); // returns 1
    ```
 
-* **value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+## value
+
+**value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
@@ -105,9 +107,13 @@ Where:
 
    The `value` type also supports other functionality including constraints on the number of occurrences, where they are specified in the ordering, mutual (in)exclusion, and callbacks. For a complete guide, see [Option and Operand Values](Option-And-Argument-Values).
 
-* **ext_desc** If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
+## ext_desc
 
-* **constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
+**ext_desc** If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
+
+## constraints
+
+**constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
 
    ```C++
    struct constrain {
@@ -176,7 +182,9 @@ Where:
    vm = co::parse_arguments(grp,...); // OK
    ```
 
-* **delim** If provided, it is a single character that is used instead of the ASCII comma when decomposing the `opt_spec`. This behavior is not very typical but is useful if a valid key contains the default comma character. For example:
+## delim
+
+**delim** If provided, it is a single character that is used instead of the ASCII comma when decomposing the `opt_spec`. This behavior is not very typical but is useful if a valid key contains the default comma character. For example:
 
    ```C++
    co::option_description desc = co::make_option("W,all|a",'|');
