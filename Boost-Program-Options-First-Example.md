@@ -64,7 +64,7 @@ This example is approximately the same number of lines of code and complexity be
 
    **cmd_options**:
    ```
-   auto &&comp = vm.lower_bound("compression");
+   auto &&comp = find("compression");
    if(comp != vm.end()) {
      std::cout << "Compression level was set to "
                << co::any_cast<double>(comp->second) << ".\n";
