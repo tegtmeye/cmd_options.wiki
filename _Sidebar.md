@@ -5,8 +5,9 @@
    1. [Defining Options](Defining-Options)
    1. [Defining Operands](Defining-Operands)
    1. [Parsing Arguments](Parsing-Arguments)
+   1. [Error handling.](Error-Handling)
 1. [Advanced Interface](Advanced-Interface)
-1. [Error handling.](Error-Handling)
+1. [Unicode Support](Unicode-Support)
 1. [Examples](Examples)
    1. Boost Equivalent
       1. [First Example](Boost-Program-Options-First-Example)
