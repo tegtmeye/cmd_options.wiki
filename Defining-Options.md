@@ -4,7 +4,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
 ## opt_spec
 
-**opt_spec** is a character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept `--long_opt` or `-short_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length while the `short_opt` must be a single character. The value must be be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) other than the _delimiter_ which by default is the ASCII comma. Either the `long_opt` or the `short_opt` may be omitted but at least one must be present. The value of `mapped_key` can be any valid character string within the current character encoding. If `mapped_key` was provided, it is the key to which the option may be accessed in the resulting `co::variable_map`. If `mapped_key` was omitted, then the key is the `long_opt` without the `--` prefix if it was given. Otherwise it is the `short_opt`.
+A character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept `--long_opt` or `-short_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length while the `short_opt` must be a single character. The value must be be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) other than the _delimiter_ which by default is the ASCII comma. Either the `long_opt` or the `short_opt` may be omitted but at least one must be present. The value of `mapped_key` can be any valid character string within the current character encoding. If `mapped_key` was provided, it is the key to which the option may be accessed in the resulting `co::variable_map`. If `mapped_key` was omitted, then the key is the `long_opt` without the `--` prefix if it was given. Otherwise it is the `short_opt`.
 
    For example, the following accepts either `--foo` or `-f`.
 
@@ -25,7 +25,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
 ## value
 
-**value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported . After converting the argument string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
@@ -33,7 +33,6 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
      typedef T value_type;
 
      value<T> & implicit(const T &val);
-     ...
    };
    ```
 
@@ -43,13 +42,13 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
    ```C++
    co::options_group grp1{
-     co::make_option("foo,f",...) // no co::value
+     co::make_option("foo,f",...) // strictly no argument
    }
    co::options_group grp1{
-     co::make_option("bar,b",co::value<int>()) // arg required
+     co::make_option("bar,b",co::value<int>()) // strictly require an argument
    }
    co::options_group grp1{
-     co::make_option("baz,z",co::value<int>().implicit(42)) // arg optional
+     co::make_option("baz,z",co::value<int>().implicit(42)) // argument optional
    }
    ```
 
@@ -73,7 +72,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
    // given '--baz ...'
    vm = co::parse_arguments(grp2,...); // OK value is 42
 
-   // given '--baz 99 ...'
+   // given '--baz=99 ...'
    vm = co::parse_arguments(grp2,...); // OK value is 99
    ```
 
@@ -88,7 +87,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
    Option-arguments should not be optional.
    ```
 
-   This behavior is a GNU extension but as of this writing, the behavior is poorly documented in GNU's option syntax manuals. In **cmd_options**, the behavior follows GNU, which Boost's **program_options** also follows. This specialized behavior is due to the ambiguity that is created with optional arguments. For example, suppose the utility `foo` takes a single option with a optional argument `--opt or -o`. This utility also takes an operand. Now consider the command line invocation:
+   This behavior is a GNU extension but as of this writing, the behavior is poorly documented in GNU's option syntax manuals. In **cmd_options**, the behavior follows GNU, which Boost's **program_options** also follows. Specialized behavior is needed due to the ambiguity that is created with optional arguments. For example, suppose the utility `foo` takes a single option with a optional argument `--opt or -o`. This utility also takes an operand. Now consider the command line invocation:
 
    ```bash
    > foo --opt bar
@@ -109,11 +108,11 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
 ## ext_desc
 
-**ext_desc** If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
+If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
 
 ## constraints
 
-**constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
+If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
 
    ```C++
    struct constrain {
@@ -135,7 +134,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
      co::constrain().occurrences(3,4)); // exactly 3 or 4 occurrences of --foo
    ```
 
-   Setting `mutually_exclusive` or `mutually_inclusive` to a list of the `co::variable_map` keys causes an error if those keys are present or not-present with this option in the `co::variable_map`. For example:
+   Setting `mutually_exclusive` or `mutually_inclusive` to a list of the `co::variable_map` keys causes an error if those keys are present or not-present with this option in the `co::variable_map` but only if the options was evaluated. For example:
 
    ```C++
    co::option_description desc1 = co::make_option("foo,f",
@@ -184,7 +183,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
 ## delim
 
-**delim** If provided, it is a single character that is used instead of the ASCII comma when decomposing the `opt_spec`. This behavior is not very typical but is useful if a valid key contains the default comma character. For example:
+If provided, it is a single character that is used instead of the ASCII comma when decomposing the `opt_spec`. This behavior is not very typical but is useful if a valid key contains the default comma character. For example:
 
    ```C++
    co::option_description desc = co::make_option("W,all|a",'|');
