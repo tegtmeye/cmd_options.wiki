@@ -30,10 +30,10 @@ The [EZ Interface](EZ-Interface) provides the most common POSIX and GNU-style ar
 
 1. The fundamental basis of `cmd_options` design philosophy is that options processing, especially in the case of those provided to the `main` function is often the most uninteresting part of an application's development. Therefore, the code to do so should be straightforward, and easy to use--self explanatory if possible. The goal of `cmd_options` is to enable someone who is using the library to add another option or operand to their application by simply looking at the existing options processing code. That is, unless you need nonstandard syntax or special handling, you should not need to look at the documentation. This means that sometimes the syntax may be a little more verbose than absolutely necessary. For example, consider the `value` type and the constraints associated with the option below.
  
-   ```
-   co::make_option("foo",
-     co::value<int>().implicit(42).occurrences(1).mutually_exclusive("bar"),
-     "Description...")
+   ```C++
+   co::make_option("foo",co::value<int>().implicit(42),
+     "Description...", 
+     co::constrain().occurrences(1).mutually_exclusive("bar"))
    ```
 
    The implicit value and constraints associated with this option are immediately apparent from the code with little to no runtime impact. Strictly speaking, each of these could have been parameters to an appropriately-overloaded constructor but not remembering the order of the constructor arguments would have meant a trip to the documentation.
