@@ -4,7 +4,7 @@ Operand creation using the EZ Interface is analogous to defining options in that
 
 ## mapped_key
 
-**mapped_key** The mapped_key is the key string to be used in the resulting `co::variable_map` after parsing. It must be present but can be any value including the mapped_key given in some other `make_operand`.
+The `mapped_key` is the key string to be used in the resulting `co::variable_map` after parsing. It must be present but can be any value including the mapped_key given in some other `make_operand` or `make_option`.
 
    For example:
 
@@ -23,7 +23,7 @@ Operand creation using the EZ Interface is analogous to defining options in that
 
 ## value
 
-**value** If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. Support for all fundamental types is included including strings. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
@@ -31,7 +31,6 @@ Operand creation using the EZ Interface is analogous to defining options in that
      typedef T value_type;
 
      value<T> & implicit(const T &val);
-     ... 
    };
    ```
 
@@ -42,35 +41,25 @@ Operand creation using the EZ Interface is analogous to defining options in that
    For example:
 
    ```C++
+   // discard the given argument string and just store default constructed `co::any` objects.
    co::options_group grp1{
      co::make_operand("my_key",...);
    };
 
+   // attempt to convert the argument string to an integer throwing an error if conversion fails
    co::options_group grp2{
      co:: make_operand("my_key",co::value<int>());
    };
 
+   // discard the given argument string and always store the integer 42 in vm
    co::options_group grp3{
      co:: make_operand("my_key",co::value<int>().implicit(42));
    };
- 
-   co::variable_map vm;
-
-   // discard the given argument string and just store default constructed `co::any` objects.
-   vm = co::parse_arguments(grp1,...);
-
-   // attempt to convert the argument string to an integer throwing an error if conversion fails
-   vm = co::parse_arguments(grp2,...);
-
-   // discard the given argument string and always store the integer 42 in vm
-   vm = co::parse_arguments(grp3,...);
    ```
-
-   The `value` type also supports other functionality including constraints on the number of occurrences, where they are specified in the ordering, mutual (in)exclusion, and callbacks. For a complete guide, see [Option and Operand Values](Option-And-Argument-Values).
 
 ## constraints
 
-**constraints** If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
+If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
 
    ```C++
    struct constrain {
