@@ -4,7 +4,7 @@ Option creation using the EZ Interface uses a free function inspired by Boost's 
 
 ## opt_spec
 
-A character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept `--long_opt` or `-short_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length while the `short_opt` must be a single character. The value must be be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) other than the _delimiter_ which by default is the ASCII comma. Either the `long_opt` or the `short_opt` may be omitted but at least one must be present. The value of `mapped_key` can be any valid character string within the current character encoding. If `mapped_key` was provided, it is the key to which the option may be accessed in the resulting `co::variable_map`. If `mapped_key` was omitted, then the key is the `long_opt` without the `--` prefix if it was given. Otherwise it is the `short_opt`.
+A character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept `--long_opt` or `-short_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length while the `short_opt` must be a single character. The value must be be from POSIX's [portable character set](https://en.wikipedia.org/wiki/Portable_character_set) other than the _delimiter_ which by default is the ASCII comma. Either the `long_opt` or the `short_opt` may be omitted but at least one must be present. The value of `mapped_key` can be any valid character string within the current character encoding including the value of `mapped_key` given in some other `make_operand` or `make_option`. If `mapped_key` was provided, it is the key to which the option may be accessed in the resulting `co::variable_map`. If `mapped_key` was omitted, then the key is the `long_opt` without the `--` prefix if it was given. Otherwise it is the `short_opt`.
 
    For example, the following accepts either `--foo` or `-f`.
 
@@ -25,7 +25,7 @@ A character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept
 
 ## value
 
-If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported . After converting the argument string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported. After converting the argument string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
    template<typename T>
