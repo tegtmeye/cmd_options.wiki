@@ -104,8 +104,6 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
    > foo -oarg bar # -o's argument is 'arg', bar is an operand
    ```
 
-   The `value` type also supports other functionality including constraints on the number of occurrences, where they are specified in the ordering, mutual (in)exclusion, and callbacks. For a complete guide, see [Option and Operand Values](Option-And-Argument-Values).
-
 ## ext_desc
 
 If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
