@@ -109,8 +109,7 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
 This example source can be found under [examples/impatient.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/impatient.cc)
 
-A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. Additionally, for any key, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the 
-third argument delimited by a comma in the option_spec is the mapped key if provided, the long_name if the mapped_key is not provided (GNU extended option handling) and the long_name is, and the short name otherwise (POSIX strict). For operands, the key is the one provided in the `make_operand` function.
+A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given exactly zero or one time in any order. Additionally, for any key, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the third argument delimited by a comma in the option_spec is the mapped key if provided, the long_name if the mapped_key is not provided (GNU extended option handling) and the long_name is, and the short name otherwise (POSIX strict). For operands, the key is the one provided in the `make_operand` function.
 
 If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
 
