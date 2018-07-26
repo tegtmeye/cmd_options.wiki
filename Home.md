@@ -109,11 +109,14 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
 
 This example source can be found under [examples/impatient.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/impatient.cc)
 
-A few items of note: since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. Additionally, for any key, the order it appears in the variable_map (std::multimap) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the 
-third argument delimited by a comma in the option_spec is the mapped key if provided, the long_name if the mapped_key is not provided (GNU extended option handling) and the long_name is, and the short name otherwise (POSIX strict). For operands, the key is the one provided in the `make_operand` function.
+A few items of note:
 
-If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
+1. since no constraint on the number of occurrences was given, each option and operand could be given any number of times in any order. This is exactly the opposite behavior of Boost's **program_options** library where the default is to only allow it once and allowing an unlimited number of occurrences must be explicitly enabled.
 
-The library provides much more functionality to include strict POSIX or GNU-style argument syntax, constraints on the number of argument or operands, option and operand mutual inclusion and exclusion, implied options and operands (i.e. if --foo implies --bar). Additionally, a low-level API is exposed that allows significant customization of option and operand handling while still integrating into the standard interface.
+1. For any key, the order it appears in the `variable_map` (`std::multimap`) is the order in which the option or operand was given (C++11 guarantee). In the EZ interface, the third argument delimited by a comma in the option_spec is the mapped key if provided, the long_name if the mapped_key is not provided (GNU extended option handling) and the long_name is, and the short name otherwise (POSIX strict). For operands, the key is the one provided in the `make_operand` function.
+
+1. If an invalid option is given or the value cannot be converted to the requested type, an exception is thrown. See [error handling.](Error-Handling)
+
+1. The library provides much more functionality to include strict POSIX or GNU-style argument syntax, constraints on the number of argument or operands, option and operand mutual inclusion and exclusion, implied options and operands (i.e. if --foo implies --bar). Additionally, a low-level API is exposed that allows significant customization of option and operand handling while still integrating into the standard interface.
 
 [Next: Introduction](Introduction)
