@@ -29,5 +29,43 @@ void option_dependency(const variables_map& vm,
             throw logic_error(string("Option '") + for_what
                               + "' requires option '" + required_option + "'.");
 }
+
+...
+
+store(parse_command_line(argc, argv, desc), vm);
+
+...
+
+conflicting_options(vm, "output", "two");
+conflicting_options(vm, "output", "body");
+conflicting_options(vm, "output", "mainpackage");
+conflicting_options(vm, "two", "mainpackage");
+conflicting_options(vm, "body", "mainpackage");
+
+conflicting_options(vm, "two", "body");
+conflicting_options(vm, "libmakfile", "mainpackage");
+conflicting_options(vm, "libmakfile", "mainpackage");
+
+option_dependency(vm, "depends", "mainpackage");
+option_dependency(vm, "sources", "mainpackage");
+option_dependency(vm, "root", "mainpackage");
 ```
 
+Checking for mutual (in)exclusivity is such a common task that **cmd_options** provides built-in support for this as part of the supplied constraints. Simply provide a list of the `variable_map` keys that should be checked for each. If the constraint is violated an `co::occurrence_error` exception is thrown.
+
+**cmd_options**:
+```C++
+...
+co::make_option("output,o", co::value<std::string>(),
+  "pathname for output",
+  co::constrain().occurrences(0,1).
+    mutually_exclusive({"two","body","mainpackage"})),
+...
+co::make_option("depends,d", co::value<std::string>(&depends),
+  "write dependencies to <pathname>",
+  co::constrain().occurrences(0,1).
+    mutually_inclusive({"mainpackage"})),
+...
+```
+
+It is important to also understand that constraints checking is only accomplished during _complete_ rather than _incremental_ [argument parsing](Parsing-Arguments). Deferring these checks is needed in many use cases such as when parsing arguments from different sources. For example, if A and B are mutually exclusive but A is parsed from one source and B is parsed in another--a config file for example.
