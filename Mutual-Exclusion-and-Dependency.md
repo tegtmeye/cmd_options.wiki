@@ -68,4 +68,6 @@ co::make_option("depends,d", co::value<std::string>(&depends),
 ...
 ```
 
-It is important to also understand that constraints checking is only accomplished during _complete_ rather than _incremental_ [argument parsing](Parsing-Arguments). Deferring these checks is needed in many use cases such as when parsing arguments from different sources. For example, if A and B are mutually exclusive but A is parsed from one source and B is parsed in another--a config file for example.
+It is important to also understand that constraints checking is only accomplished during _complete_ rather than _incremental_ [argument parsing](Parsing-Arguments). Deferring these checks is needed in many use cases such as when parsing arguments from different sources. For example, if A and B are mutually exclusive but A is parsed from one source and B is parsed in another--a config file for example. Checking for the mutual exclusion can only be accomplished after both sources are read into the combined `variable_map`.
+
+[Previous: Boost Program Options Regex](Boost-Program-Options-Regex) | [Next: ??](??)
