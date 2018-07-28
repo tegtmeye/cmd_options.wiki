@@ -17,6 +17,6 @@
       1. [Multiple Sources](Boost-Program-Options-Multiple-Sources)
       1. [Options Description](Boost-Program-Options-Options-Description)
       1. [Regex](Boost-Program-Options-Regex)
-      1. [Mutual (In)Exclusion](Mutual-In-Exclusion)
+      1. [Mutual Exclusion and Dependency](Mutual-Exclusion-And-Dependency)
 1. [For Boost program_options Users](Versus-Boost-Program-Options)
 1. [FAQ](FAQ)
