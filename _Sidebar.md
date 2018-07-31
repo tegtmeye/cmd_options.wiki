@@ -18,5 +18,6 @@
       1. [Options Description](Boost-Program-Options-Options-Description)
       1. [Regex](Boost-Program-Options-Regex)
       1. [Mutual Exclusion and Dependency](Mutual-Exclusion-And-Dependency)
+      1. [Custom Syntax](Boost-Custom-Syntax)
 1. [For Boost program_options Users](Versus-Boost-Program-Options)
 1. [FAQ](FAQ)
