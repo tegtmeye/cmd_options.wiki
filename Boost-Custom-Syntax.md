@@ -1,3 +1,3 @@
 The documentation for Boost's **program_options** includes an example intended to show GNU's gcc-style option parsing. As of this writing, it could be found under `example/custom_syntax.cpp` in the **program_options** source tree. An equivalent version using the **cmd_options** library can be found under [examples/co_custom_syntax.cc](https://github.com/tegtmeye/cmd_options/blob/master/examples/co_custom.cc).
 
-
+This example is approximately the same number of lines of code and complexity between the two libraries. The only major difference is that Some basic differences between the two libraries are discussed in the previous examples. Additional differences found in this example are:
