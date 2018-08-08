@@ -51,7 +51,7 @@ co::option_pack unpack_f(const std::string &s)
   };
 ```
 
-This example highlights a few major differences between **program_options** and **cmd_options**. In **program_options**, the custom parser overrides built-in POSIX and GNU-style behavior which sounds convenient, actually introduces some side effects. For example, in the **program_options** example, if `-ffoo` or `-fno-foo` is encountered, the custom parser intercepts the option and returns the option `foo` with the value of `true` or `false` depending on whether or not `no-` was present. This is the intended behavior. However, if `--foo` is encountered, normal option parsing is done. That is:
+This example highlights a few major differences between **program_options** and **cmd_options**. In **program_options**, the custom parser overrides built-in POSIX and GNU-style behavior which although sounds convenient, actually introduces some side effects. For example, in the **program_options** example, if `-ffoo` or `-fno-foo` is encountered, the custom parser intercepts the option and returns the option `foo` with the value of `true` or `false` depending on whether or not `no-` was present. This is the intended behavior. However, if `--foo` is encountered, normal option parsing is done. That is:
 
 ```Shell
 > custom_syntax -ffoo
@@ -61,8 +61,20 @@ This example highlights a few major differences between **program_options** and 
 > custom_syntax --foo=blah
 ```
 
-Are all valid command line options. However, many GCC-syle, `-fno-` options do not have GNU-extended syntax-equivalents e.g. --foo.
+Are all valid command line options in **program_options** `custom_syntax`. This behavior is replicated in **cmd_options** by returning `co::unpack_gnu<true,char>(s)` if the `-f[no-]foo` fails. However, many GCC-syle, `-fno-` options do not have GNU-extended syntax-equivalents e.g. --foo and how to replicate this behavior in **program_options** is not clear. If true GCC-style `-fno-` syntax is desired, simply replace the `co::unpack_gnu<true,char>(s)` with `co::option_pack{false}` in **cmd_options**.
+
+Another major difference between **program_options** and **cmd_options** is how the custom behavior is added to the parsing. In **program_options**, each options must be added to `options_description` and then a custom parser for each must be added to the top-level parser which can be tiring if there are many, many, custom parsers for different options. For example, as of this writing, GCC accepts over 100 `-f` style options. Conversely the unpack function gets installed directly in each option added to the `options_group` in **cmd_options** which lends itself easily to a wrapper function.
 
 ## GCC-style options processing
 
-While these two examples are functionally equivalent, it isn't really GCC-style options processing (if that is the goal).
+While these two examples are functionally equivalent, it isn't really GCC-style options processing (if that is the goal). As of this writing, GCC-style each of the `-f`-style long options are valid:
+
+```Shell
+> -ffoo          # key: 'foo', value: 'true', --foo is invalid
+> -fno-foo       # key: 'foo', value: 'false', --foo is invalid
+> -ffoo=bar       # key: 'foo', value: 'bar', --foo is invalid
+```
+
+See [GCC Long Options](GCC-Long-Options) for examples on how to achieve this style of argument parsing with **cmd_options**.
+
+[Previous: Boost Mutual Exclusion and Dependency](Boost-Mutual-Exclusion-And-Dependency) | [Next: ??](??)
