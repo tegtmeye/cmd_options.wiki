@@ -75,6 +75,6 @@ While these two examples are functionally equivalent, it isn't really GCC-style 
 > -ffoo=bar       # key: 'foo', value: 'bar', --foo is invalid
 ```
 
-See [GCC Long Options](GCC-Long-Options) for examples on how to achieve this style of argument parsing with **cmd_options**.
+See [Alternative Long Options](Alternative-Long-Options) for examples on how to achieve this style of argument parsing with **cmd_options**.
 
 [Previous: Boost Mutual Exclusion and Dependency](Boost-Mutual-Exclusion-And-Dependency) | [Next: ??](??)
