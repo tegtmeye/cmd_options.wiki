@@ -14,7 +14,7 @@ namespace co = cmd_options;
 
 The general sequence of events are:
 
-1. Specify one or more option and operands in `co::option_description` objects and place them into a `std::vector<co::options_group>` (typedef'ed as a `co::options_group`). See [Creating Options and Operands](#creating-options-and-operands).
+1. Specify one or more option and operands in `co::option_description` objects and place them into a `std::vector<co::option_description>` (typedef'ed as a `co::options_group`). See [Creating Options and Operands](#creating-options-and-operands).
 1. Provide the `co::options_group` and the given arguments to be parsed to the parse function `co::parse_arguments`. The return value is a `std::multimap<std::string,co::any>` (typedef'ed as `co::variable_map`).
 2. Query the `co::variable_map` to determine what was parsed. The keys of the `co::variable_map` are the option names or the provided key string for operands. The mapped values are `co::any` objects (which is typedef'ed to `boost::any` or `std::any` depending if you are compiling with C++17) holding the value of the option or operand or a default-constructed `co::any` if the argument was optional.
 
