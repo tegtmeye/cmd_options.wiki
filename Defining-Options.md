@@ -159,15 +159,15 @@ Results in:
                                   with a default value of 42 if not provided
    ```
 
-The substitution engine also supports simple conditionals. The `%?` along with the replacement key above followed by a _true clause_ and a _false clause_ surrounded by brackets can be used to create complicated description text. For example:
+The substitution engine also supports simple conditionals. The `%?` along with the replacement key above followed by a _true clause_ and a _false clause_ surrounded by brackets can be used to create complicated description text. To include one of `%`, `{`, `}`, or `\` simply escape it with a `\`. For example `\%\{\}\\` results in `%{}\`. The substitution syntax can also be nested arbitrarily deep. For example:
 
    ```C++
      co::options_group grp1{
        ...
        co::make_option("bar,b",
-         co::value<int>().description("integer"), // argument optional
+         co::value<int>().description("percent").implicit(42), // argument optional
          "This option takes an optional %V argument with a "
-         "%?I{default value of %I}{unspecified value} if not provided}"),
+         "%?I{default value of %I\%}{unspecified value} if not provided}"),
        ...
      }
    ```
@@ -176,11 +176,11 @@ Results in:
 
    ```
    > foo --help
-     --bar,-b <integer>           This option takes an optional integer argument
-                                  with a unspecified value if not provided
+     --bar,-b <percent=42>        This option takes an optional percent argument
+                                  with a default value of 42% if not provided
    ```
 
-The above example is nonsensical because the desired text could have just been entered directly knowing that the implicit value was missing. The advantage of providing substitution keys is when dealing with internationalization where the text of each description may be localized. 
+The above example is nonsensical because the desired text could have just been entered directly knowing that the implicit value was specified. The advantage of providing substitution keys is when dealing with internationalization where the text of each description may be localized. 
 
 See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
 
