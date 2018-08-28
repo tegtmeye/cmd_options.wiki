@@ -28,12 +28,31 @@ A character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept
 If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported. After converting the argument string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
-   template<typename T>
-   struct value {
+   template<typename T, typename CharT>
+   struct basic_value {
      typedef T value_type;
 
-     value<T> & implicit(const T &val);
+     basic_value(void) = default;
+     basic_value(T *_val);
+     basic_value(const std::function<void(const T &)> &callback);
+
+     basic_value<T,CharT> & implicit(const T &val);
+
+     //default is 'arg'
+     basic_value<T,CharT> & description(const std::basic_string<CharT> &str);
    };
+
+   template<typename T>
+   using value = basic_value<T,char>;
+
+   template<typename T>
+   using wvalue = basic_value<T,wchar_t>;
+
+   template<typename T>
+   using value16 = basic_value<T,char16_t>;
+
+   template<typename T>
+   using value32 = basic_value<T,char32_t>;
    ```
 
    If `value` is missing then the option strictly does not accept an argument. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. If `value` is provided, then an argument is optional if an implicit value is set, otherwise the argument is required. If an argument is optional and not provided, the value stored in the mapped `co::any` is the specified implicit value.
