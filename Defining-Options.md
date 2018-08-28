@@ -145,7 +145,8 @@ For example, given the utility foo with option:
        ...
        co::make_option("bar,b",
          co::value<int>().description("integer").implicit(42), // argument optional
-         "This option takes an optional %V argument with a default value of %I if not provided"),
+         "This option takes an optional %V argument with a default value "
+         "of %I if not provided"),
        ...
      }
    ```
