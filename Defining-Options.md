@@ -132,7 +132,56 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
 
 ## ext_desc
 
-If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
+If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. The [default formatter](Formatted-Output) includes a simple substitution engine that will replace certain sequences with the human-readable descriptions of various option aspects. These are:
+
+   1. '%V' - Replace with the 'value' description as above.
+   1. '%I' - Replace with the implicit value description as above
+   1. '%K' - Replace with the full option description (generally not recommended).
+
+For example, given the utility foo with option:
+
+   ```C++
+     co::options_group grp1{
+       ...
+       co::make_option("bar,b",
+         co::value<int>().description("integer").implicit(42), // argument optional
+         "This option takes an optional %V argument with a default value of %I if not provided"),
+       ...
+     }
+   ```
+
+Results in:
+
+   ```
+   > foo --help
+     --bar,-b <integer=42>        This option takes an optional integer argument
+                                  with a default value of 42 if not provided
+   ```
+
+The substitution engine also supports simple conditionals. The `%?` along with the replacement key above followed by a _true clause_ and a _false clause_ surrounded by brackets can be used to create complicated description text. For example:
+
+   ```C++
+     co::options_group grp1{
+       ...
+       co::make_option("bar,b",
+         co::value<int>().description("integer"), // argument optional
+         "This option takes an optional %V argument with a "
+         "%?I{default value of %I}{unspecified value} if not provided}"),
+       ...
+     }
+   ```
+
+Results in:
+
+   ```
+   > foo --help
+     --bar,-b <integer>           This option takes an optional integer argument
+                                  with a unspecified value if not provided
+   ```
+
+The above example is nonsensical because the desired text could have just been entered directly knowing that the implicit value was missing. The advantage of providing substitution keys is when dealing with internationalization where the text of each description may be localized. 
+
+See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
 
 ## constraints
 
