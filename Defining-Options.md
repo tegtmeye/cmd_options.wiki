@@ -199,7 +199,7 @@ If provided, an instance of `co::constrain` that evaluates the resulting `co::va
    };
    ```
 
-   Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown if exactly `n` or between `n` and `m` occurrences of the option are seen. For example:
+   Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown unless exactly `n` or between `n` and `m` occurrences of the option are seen. For example:
 
    ```C++
    co::option_description desc1 = co::make_option("foo,f",
