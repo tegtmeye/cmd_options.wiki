@@ -100,10 +100,10 @@ Licensing is permissive BSD 3-clause. If this bothers you and you would like to 
    ```
    > ./impatient -h
 
-   --foo,-f arg              Description of option that requires a string
+     --help,-h               Display a help message
+     --foo,-f <arg>          Description of option that requires a string
                              argument
-   --help,-h                 Display a help message
-   -i [arg=<42>]             Description of option with an optional integer
+     -i <arg=42>             Description of option with an optional integer
                              argument
    ```
 
