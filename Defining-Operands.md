@@ -23,15 +23,34 @@ The `mapped_key` is the key string to be used in the resulting `co::variable_map
 
 ## value
 
-If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported. After converting the string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
+If given, it is an instance of type `co::value<T>` where `T` is the type that the argument string should be converted to. All fundamental types including strings are supported. After converting the argument string into the given type, it is stored as the `mapped_type` in the resulting `co::variable_map` embedded in an instance of `co::any`. The `co::value` interface is:
 
    ```C++
-   template<typename T>
-   struct value {
+   template<typename T, typename CharT>
+   struct basic_value {
      typedef T value_type;
 
-     value<T> & implicit(const T &val);
+     basic_value(void) = default;
+     basic_value(T *_val);
+     basic_value(const std::function<void(const T &)> &callback);
+
+     basic_value<T,CharT> & implicit(const T &val);
+
+     //default is 'arg'
+     basic_value<T,CharT> & description(const std::basic_string<CharT> &str);
    };
+
+   template<typename T>
+   using value = basic_value<T,char>;
+
+   template<typename T>
+   using wvalue = basic_value<T,wchar_t>;
+
+   template<typename T>
+   using value16 = basic_value<T,char16_t>;
+
+   template<typename T>
+   using value32 = basic_value<T,char32_t>;
    ```
 
    Although the `value` parameter is optional it is mostly for completeness as if `value` is missing then the argument string associated with the operands is discarded. In this case, the mapped value in the resulting `co::variable_map` is a default-constructed `co::any`. This could be useful if you just want to know the number of operands an not actually do anything with the given string.
@@ -57,6 +76,9 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
    };
    ```
 
+The description fields are unused in the EZ Interface as operands are not printed during automatic help formatting.
+
+
 ## constraints
 
 If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
@@ -72,7 +94,7 @@ If provided, an instance of `co::constrain` that evaluates the resulting `co::va
    };
    ```
 
-   Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown if exactly `n` or between `n` and `m` occurrences of the operand are seen. For example:
+   Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown unless exactly `n` or between `n` and `m` occurrences of the operand are seen. For example:
 
    ```C++
    co::option_description desc1 = co::make_operand("my_key",value<int>(),
