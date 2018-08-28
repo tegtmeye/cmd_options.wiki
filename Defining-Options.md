@@ -123,6 +123,13 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
    > foo -oarg bar # -o's argument is 'arg', bar is an operand
    ```
 
+   The `description` field is only used during formatted output and defaults to `arg`. This value can be optionally set to a more meaningful value if desired. For example, suppose the option `--opt` expects an integer, a reasonable value to set the description would be `integer`.
+
+   ```bash
+   > foo --help
+     --opt <integer>        The opt option expects an integer argument
+   ```
+
 ## ext_desc
 
 If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. See [Unicode Support](Unicode-Support) for how to use this string with local dialects.
