@@ -76,8 +76,35 @@ Like `operator>>` specializing co::convert_value<> is not strictly required to b
 
 Also like `operator>>`, the conversion function should consume all of the given string in the case of `from_string`.
 
-The default version of `co::convert_value<>` simply calls `operator>>`.
+The default version of `co::convert_value<>` simply calls `operator>>` and `operator<<`
 
 If your application intends to support other character types, ensure that the conversion is valid for each.
+
+### Conversion using the Advanced Interface
+
+If conversion to and from a user defined type using the previous two methods are not possible or is inconvenient, simply switch to the [Advanced Interface](Value-Conversion). By setting the `make_value` field of the `options_description` to the appropriate function object, conversion can be as complex as needed.
+
+```C++
+template<typename CharT>
+co::any your_userdef_type_from_string(const std::basic_string<CharT> &mapped_key, std::size_t posn, 
+  std::size_t argh, const std::basic_string<CharT> &value, const co::basic_variable_map<CharT> &vm)
+{
+  // mapped_key is the key that the result will be stored in the variable_map
+  // posn is just the current option or operand in the parse
+  // argn is the current argument number in the parse (operand or option)
+  // value is the string that should be converted to a value of the userdef_type
+  // vm is the current state of the variable_map.
+
+  // once the 'value' argument has been converted, return the new userdef_type object in
+  // a co::any object.
+}
+
+...
+co::options_description desc;
+desc.make_value = your_userdef_type_from_string<char>;
+...
+```
+
+For a full discussion on the `make_value` field in `options_description` see [Advanced Interface, Value Conversion](Value-Conversion).
 
 [Previous: Parsing Arguments](Parsing-Arguments) | [Next: Error Handling](Error-Handling)
