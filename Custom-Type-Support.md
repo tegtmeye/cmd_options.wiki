@@ -51,7 +51,7 @@ In this example, notice that `operator>>` is not part of `my_namespace`. This is
 
 Another important point is that the _entire_ contents of the input stream should be consumed--including whitespace. This is not the same as consuming all content and then ignoring some aspects. This is a easy source of error. For example, suppose you are defining a custom `WordInt` type that is populated with an English phrase of the number: "one hundred fifty two". Parsing and ignoring the intermediate whitespace is perfectly fine but conversion should fail on the phrase "one hundred fifty two blah blah blah". This seems obvious but recall that `operator>>` skips whitespace and many of C++'s Standard Template Library numeric conversion functions stop parsing the given string it encounters the first non-numeric value.
 
-### Conversion by specializing `cmd_options::convert_value<>
+### Conversion by specializing `cmd_options::convert_value<>`
 
 Sometimes, specializing `operator>>` is not desired. This can be because it is already specialized for other purposes or because there is no need to enlist the services of STL streams. Another mechanism supported by the EZ Interface to convert a given operand or option argument into a user-defined type is by specializing the `cmd_options::convert_value<>` structure. This structure specialization must include a `from_string` and a `to_string` static method for converting back and forth between a string and the user defined structure.
 
@@ -73,3 +73,9 @@ struct co::convert_value<your_userdef_type> {
 ```
 
 Like `operator>>` specializing co::convert_value<> is not strictly required to be in any particular namespace but calling one of the functions deep from within the `cmd_options` namespace must be visible for compiler specialization.
+
+Also like `operator>>`, the conversion function should consume all of the given string in the case of `from_string`.
+
+The default version of `co::convert_value<>` simply calls `operator>>`.
+
+If your application intends to support other character types, ensure that the conversion is valid for each.
