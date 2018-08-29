@@ -338,4 +338,4 @@ path -> /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 pi -> 3.14
 ```
 
-[Previous: Defining options](Defining-Operands) | [Next: Advanced Interface](Advanced-Interface)
+[Previous: Defining options](Defining-Operands) | [Next: Custom Type Support](Custom-Type-Support)
