@@ -6,7 +6,7 @@
    1. [Defining Operands](Defining-Operands)
    1. [Parsing Arguments](Parsing-Arguments)
    1. [Custom Type Support](Custom-Type-Support)
-   1. [Error handling](Error-Handling)
+   1. [Error Handling](Error-Handling)
 1. [Advanced Interface](Advanced-Interface)
 1. [Unicode Support](Unicode-Support)
 1. [Examples](Examples)
