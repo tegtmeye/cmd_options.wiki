@@ -55,7 +55,7 @@ This example is approximately the same number of lines of code and complexity be
    }
    ```
 
-   In **cmd_options**, there are also two ways to handle translation of custom types. For full documentation on this functionality provided by the EZ Interface see [Custom Types](Custom-Types). Although not a direct comparison, this example uses overloading `operator>>` and `operator<<` as it is generally the preferred method and it illustrates an easy error pitfall. To handle a custom type, simply provide an appropriately overloaded `operator>>` and `operator<<`. The output `operator<<` is needed because the EZ Interface provides automatic support for descriptions of implicit values.
+   In **cmd_options**, there are also two ways to handle translation of custom types. For full documentation on this functionality provided by the EZ Interface see [Custom Type Support](Custom-Type-Support). Although not a direct comparison, this example uses overloading `operator>>` and `operator<<` as it is generally the preferred method and it illustrates an easy error pitfall. To handle a custom type, simply provide an appropriately overloaded `operator>>` and `operator<<`. The output `operator<<` is needed because the EZ Interface provides automatic support for descriptions of implicit values.
 
    **cmd_options**:
    ```C++
