@@ -24,3 +24,29 @@ Then:
 
 At this time, there is no EZ Interface support for per-use stream customization via manipulators. For example, obtaining an integer from an octal string (normally via `std::oct`). If is fairly trivial to drop into the advanced interface to achieve this however.
 
+
+### Conversion via `operator>>`
+
+There are two supported ways to convert a given operand or option argument into a user-defined type. The first is through `operator>>`. For this to succeed, an `operator>>` declaration that is appropriately specialized for your custom type must be visible and available for resolution by the library. If there is a desire to support different character sets, then the declaration and implementation also needs to account for a templatized character type. For example:
+
+```C++
+namespace my_namespace {
+
+/* Define a completely non-sensical class. */
+struct user_def {};
+
+}
+
+template<typename CharT>
+inline std::basic_istream<CharT> & 
+operator>>(std::basic_istream<CharT> &in, my_namespace::user_def &rhs)
+{
+  // convert the ENTIRE contents of 'in' to 'rhs'
+
+  return in;
+}
+```
+
+In this example, notice that `operator>>` is not part of `my_namespace`. This is not strictly required but a call of `operator>>()` deep from within the `cmd_options` namespace must be visible for compiler specialization.
+
+Another important point is that the _entire_ contents of the input stream must be consumed--including whitespace. This is not the same as consuming all content and then ignoring some aspects. This is a easy source of error. For example, suppose you are defining a custom `WordInt` type that is populated with an English phrase of the number: "one hundred fifty two". Parsing and ignoring the intermediate whitespace is perfectly fine but conversion should fail on the phrase "one hundred fifty two blah blah blah". This seems obvious but recall that `operator>>` skips whitespace and many of C++'s Standard Template Library numeric conversion functions stop parsing the given string it encounters the first non-numeric value.
