@@ -8,6 +8,7 @@
    1. [Custom Type Support](Custom-Type-Support)
    1. [Error Handling](Error-Handling)
 1. [Advanced Interface](Advanced-Interface)
+   1. [Value Conversion](Value-Conversion)
 1. [Unicode Support](Unicode-Support)
 1. [Examples](Examples)
    1. Boost Equivalent
