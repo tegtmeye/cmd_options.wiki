@@ -1,0 +1,1 @@
+Support is included in the EZ Interface for converting option and operand values into user-defined types.
