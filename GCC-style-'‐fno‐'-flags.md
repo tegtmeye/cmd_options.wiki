@@ -183,9 +183,3 @@ error: unknown_option_error
 > f_flag --foo
 error: unknown_option_error
 ```
-
-### Implementation
-
-There are several ways of achieving this behavior but attempting to do so illustrates the different corner cases of how this syntax can be invalid. There are also other variations of this syntax that will be discussed at the end.
-
-A custom unpack function is provided that recognizes the `-f`, determines if `no-` is also provided and associates the remaining option string contents with the `option_pack.raw_key`. The `option.pack.value` is set to `1` or `0` depending on the presence of `no-`. The remainder of the `option_description` is set to accept the `raw_key` and act appropriately. The resulting value stored in the `variable_map` is an `any` object determined by the given template type.
