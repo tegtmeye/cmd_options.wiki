@@ -1,4 +1,4 @@
-The EZ Interface provides built-in support for converting properly specified option and operand values to all C/C++ fundamental types as well as `std::basic_string<>`. The EZ Interface mechanism that achieves this will also automatically work for custom types. Generally speaking, given a string containing the operand or the argument to an option, conversion to a concrete type will succeed if `operator>>()` and `operator<<()` (or it's CharT specializations) succeeds for some type `T`. That is, given:
+The EZ Interface provides built-in support for converting properly specified option and operand values to all C/C++ fundamental types as well as `std::basic_string<>`. The EZ Interface mechanism that achieves this will also automatically work for custom types with the appropriate support code. Generally speaking, given a string containing the operand or the argument to an option, conversion to a concrete type will succeed if `operator>>()` and `operator<<()` (or it's CharT specializations) succeeds for some type `T`. That is, given:
 
 ```C++
 struct user_def {...}
@@ -8,11 +8,13 @@ std::istream & operator>>(std::basic_istream<CharT> &is, user_def &val) {...}
 template<typename CharT>
 std::ostream & operator<<(std::basic_ostream<CharT> &os, user_def &val) {...}
 
+user_def implicit_user_def_value(...)
+
 co::options_group grp{
   // accepts --foo <arg> or -f <arg> The mapped value is a float
   co::make_option("foo,f",co::value<float>(), 
     "Description of option that requires a float argument"),
-  co::make_option("bar,b",co::value<user_def>().implicit(user_def()), 
+  co::make_option("bar,b",co::value<user_def>().implicit(implicit_user_def_value), 
     "Description of option that requires user defined argument syntax"),
 };
 ```
@@ -35,7 +37,7 @@ Conversion from the user-defined type to a string is needed in the EZ Interface 
 
 ### Conversion via `operator>>` and `operator<<`
 
-There are two supported ways to convert a between a string and user-defined type. The first is through `operator>>` and `operator<<`. For this to succeed, an `operator>>` and `operator<<` declaration that is appropriately specialized for your custom type must be visible and available for resolution by the library. If there is a desire to support different character sets, then the declaration and implementation also needs to account for a templatized character type. For example:
+There are two supported ways to convert between a string and user-defined type. The first is through `operator>>` and `operator<<`. For this to succeed, an `operator>>` and `operator<<` declaration that is appropriately specialized for your custom type must be visible and available for calling by the library. If there is a desire to support different character sets, then the declaration and implementation also needs to account for a templatized character type. For example:
 
 ```C++
 namespace my_namespace {
@@ -66,11 +68,11 @@ operator<<(std::basic_ostream<CharT> &in, my_namespace::user_def &rhs)
 
 In this example, notice that `operator>>` and `operator<<` are not part of `my_namespace`. This is not strictly required but a call to these functions deep from within the `cmd_options` namespace must be visible for compiler specialization.
 
-Another important point during conversion from a string to the user-defined type is that the _entire_ contents of the input stream should be consumed--including whitespace. This is not the same as consuming all content and then ignoring some aspects. This is a easy source of error. For example, suppose you are defining a custom `WordInt` type that is populated with an English phrase of the number: "one hundred fifty two". Parsing and ignoring the intermediate whitespace is perfectly fine but conversion should fail on the phrase "one hundred fifty two blah blah blah". This seems obvious but recall that `operator>>` skips whitespace and many of C++'s Standard Template Library numeric conversion functions stop parsing the given string it encounters the first non-numeric value.
+Another important point during conversion from a string to the user-defined type is that the _entire_ contents of the input stream should be consumed--including whitespace. This is not the same as consuming all content and then ignoring some aspects. This is a easy source of error. For example, suppose you are defining a custom `WordInt` type that is populated with an English phrase of the number: "one hundred fifty two". Parsing and ignoring the intermediate whitespace is perfectly fine but conversion should fail on the phrase "one hundred fifty two blah blah blah". This seems obvious but recall that `operator>>` skips whitespace and many of C++'s Standard Template Library numeric conversion functions stop parsing the given string when it encounters the first non-numeric value.
 
 ### Conversion by specializing `cmd_options::convert_value<>`
 
-Sometimes, specializing `operator>>` is not desired. This can be because it is already specialized for other purposes or because there is no need to enlist the services of STL streams. Another mechanism supported by the EZ Interface to convert a given operand or option argument into a user-defined type is by specializing the `cmd_options::convert_value<>` structure. This structure specialization must include a `from_string` and a `to_string` static method for converting back and forth between a string and the user defined structure.
+Sometimes, specializing `operator>>` is not desired. This can be because it is already specialized for other purposes, because there is no need to enlist the services of STL streams, or because you need to add IO manipulators to the STL stream. Another mechanism supported by the EZ Interface to convert between a string and a user-defined type is by specializing the `cmd_options::convert_value<>` structure. This structure specialization must include a `from_string` and a `to_string` static method that actually converts back and forth between a string and the user defined structure.
 
 ```C++
 template<>
@@ -89,11 +91,29 @@ struct co::convert_value<your_userdef_type> {
 };
 ```
 
-Like `operator>>` specializing co::convert_value<> is not strictly required to be in any particular namespace but calling one of the functions deep from within the `cmd_options` namespace must be visible for compiler specialization.
+Like `operator>>` specializing co::convert_value<> is not strictly required to be in any particular namespace but calling one of the functions deep from within the `cmd_options` namespace must be visible for compiler specialization. Templated version of the conversion functions are also strictly not required if you don't need to support multiple character types.
 
 Also like `operator>>`, the conversion function should consume all of the given string in the case of `from_string`.
 
-The default version of `co::convert_value<>` simply calls `operator>>` and `operator<<`
+The default version of `co::convert_value<>` simply calls `operator>>` and `operator<<` and you can use this fact to inject stream manipulators if desired. For example:
+
+```C++
+template<>
+struct convert_value<int> {
+  template<typename CharT>
+  static int from_string(const std::basic_string<CharT> &str)
+  {
+    typedef std::basic_istringstream<CharT> istream_type;
+
+    int _val;
+    istream_type in(str); 
+    in >> std::hex >> _val; // customize with IO manipulators
+    if(!in || in.peek() != istream_type::traits_type::eof())
+      throw std::invalid_argument( ... );
+
+    return _val;
+  }
+```
 
 If your application intends to support other character types, ensure that the conversion is valid for each.
 
@@ -117,7 +137,7 @@ co::any your_userdef_type_from_string(const std::basic_string<CharT> &mapped_key
 }
 
 ...
-co::options_description desc;
+co::basic_options_description<char> desc;  // AKA co::options_description
 desc.make_value = your_userdef_type_from_string<char>;
 ...
 ```
