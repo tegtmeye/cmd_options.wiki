@@ -133,8 +133,8 @@ co::any your_userdef_type_from_string(const std::basic_string<CharT> &mapped_key
   // value is the string that should be converted to a value of the userdef_type
   // vm is the current state of the variable_map.
 
-  // once the 'value' argument has been converted, return the new userdef_type object in
-  // a co::any object.
+  // once the 'value' argument has been converted, return the new userdef_type 
+  // object in a co::any object.
 }
 
 ...
