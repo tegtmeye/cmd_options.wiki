@@ -90,7 +90,6 @@ inline co::basic_option_description<CharT>
 make_f_flag(const std::basic_string<CharT> &opt_spec, const CharT *ext_desc,
   const co::basic_constraint<CharT> &cnts = co::basic_constraint<CharT>());
 
-
 template<typename T, typename CharT>
 inline co::basic_option_description<CharT>
 make_hidden_f_flag(const CharT *opt_spec,
