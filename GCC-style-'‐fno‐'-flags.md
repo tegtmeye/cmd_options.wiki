@@ -120,7 +120,8 @@ co::options_group gap{
   co_alt::make_f_flag<std::string>("foo,foo_key","foo flag",
     co::constrain().occurrences(0,1)),
 
-  // accepts -fbar zero or one times
+  // accepts -fbar zero or one times, formatting will
+  // show this as -fno-bar
   co_alt::make_f_flag<bool>("bar","negative bar flag",true,
     co::constrain().occurrences(0,1)),
 
