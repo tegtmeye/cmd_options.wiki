@@ -123,8 +123,9 @@ If conversion to and from a user defined type using the previous two methods are
 
 ```C++
 template<typename CharT>
-co::any your_userdef_type_from_string(const std::basic_string<CharT> &mapped_key, std::size_t posn, 
-  std::size_t argh, const std::basic_string<CharT> &value, const co::basic_variable_map<CharT> &vm)
+co::any your_userdef_type_from_string(const std::basic_string<CharT> &mapped_key, 
+  std::size_t posn, std::size_t argh, const std::basic_string<CharT> &value, 
+  const co::basic_variable_map<CharT> &vm)
 {
   // mapped_key is the key that the result will be stored in the variable_map
   // posn is just the current option or operand in the parse
