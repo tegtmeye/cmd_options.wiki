@@ -20,4 +20,60 @@ In the purest form of application development, only pure runtime errors generate
 
    1. For errors generated in portions of the library that are associated with internationalization, appropriate exceptions are thrown. The reason that these are handled differently is because language translation is often a runtime function and depending on how the library is used, the error could only manifest itself in certain languages. These exceptions are derived from `std::logic_error` and are intended to allow client applications the choice of not handling the exception and thereby aborting the application or handling the exception and generating the appropriate developer feedback.
 
-### Pure runtime errors
+### Runtime errors
+
+All library-specific runtime errors are through a hierarchy derived from std::runtime_error. This exception hierarchy is described below and is intended to be easily localized.
+
+Errors related to parsing derive from `co::parse_error` which is derived from `std::runtime_error`. The `what()` method is generally not intended to be presented to the user. It includes two additional parameters, `posn` which is the nth operand or option that generated the exception and `argn` which is the nth argument presented to the parse.
+
+```C++
+class parse_error : public std::runtime_error {
+  public:
+    parse_error(std::size_t posn, std::size_t argn)
+      :std::runtime_error("parse_error"), _position(posn),
+        _argument(argn) {}
+
+    // std::runtime_error::what() returns "parse_error"
+
+    std::size_t position(void) const;
+    std::size_t argument(void) const;
+};
+```
+
+```C++
+class unknown_option_error : public parse_error {
+  public:
+    unknown_option_error(std::size_t posn, std::size_t argn)
+      :parse_error("unknown_option_error",posn,argn) {}
+};
+```
+
+```C++
+class missing_argument_error : public parse_error {
+  public:
+    missing_argument_error(std::size_t posn, std::size_t argn)
+      :parse_error("missing_argument_error",posn,argn) {}
+};
+
+class unexpected_argument_error : public parse_error {
+  public:
+    unexpected_argument_error(std::size_t posn, std::size_t argn)
+        :parse_error("unexpected_argument_error",posn,argn) {}
+};
+```
+
+```C++
+class invalid_argument_error : public parse_error {
+  public:
+    invalid_argument_error(std::size_t posn, std::size_t argn)
+        :parse_error("invalid_argument_error",posn,argn) {}
+};
+```
+
+```C++
+class unexpected_operand_error : public parse_error {
+  public:
+    unexpected_operand_error(std::size_t posn, std::size_t argn)
+        :parse_error("unexpected_operand_error",posn,argn) {}
+};
+```
