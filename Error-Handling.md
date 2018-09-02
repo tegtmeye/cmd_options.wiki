@@ -8,9 +8,16 @@ Both the EZ Interface and the core library provides extensive support for handli
 
 * Hybrid Errors - These are errors that blur the line between pure runtime and logic errors. These can be a result of external input outside of the library but represent mistakes by the application developer. For example, loading internationalized content from an external dictionary that includes invalid substitution keys.
 
-In the purest form of application development, only pure runtime errors generate exceptions that are caught for error presentation to the user and recovery. Logic errors generate assertion failures, uncaught exceptions, or raise other failure mechanisms that cause the application to immediately terminate while providing error identification that is easy for the application developer to diagnose and fix. 
+In the purest form of application development, only pure runtime errors generate exceptions that are caught for error presentation to the user and recovery. Logic errors generate assertion failures, uncaught exceptions, or raise other failure mechanisms that cause the application to immediately terminate while providing error identification that is easy for the application developer to diagnose and fix. Since this is a library that is intended to be used by client applications, aborting the application may not always be the best policy--especially in the case of hybrid errors. The library therefore takes the following approach:
 
-Since this is a library that is intended to be used by client applications, it also provides some support for common errors that could be considered logic errors or incorrect usage. This type of behavior is also discussed below.
+1. If a pure runtime error is encountered, the library generates the appropriate exception based on the the error encountered. These exceptions are derived from `std::runtime_error`. The exception is intended to be caught by the libraries client application and recover appropriately. 
+
+1. If a pure logic error is encountered, the library's policy takes into account where and when the error occurs. 
+
+   1. If the error is encountered prior to parsing, the library aborts the application with an assertion failure. For example, an invalid option specification string. In most uses of the library, these types of errors would abort the application prior to initial user input and should be easily diagnosable during unit testing. 
+
+   1. For errors generated in portions of the library that are associated with internationalization, appropriate exceptions are thrown. The reason that these are handled differently is because language translation is often a runtime function and depending on how the library is used, the error could only manifest itself in certain languages.
+
+These exceptions are derived from `std::logic_error` and are intended to allow client applications the choice of not handling the exception and thereby aborting the application or handling the exception and generating the appropriate developer feedback.
 
 ### Pure runtime errors
-
