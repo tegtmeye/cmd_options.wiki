@@ -44,6 +44,8 @@ class parse_error : public std::runtime_error {
 
 #### Unknown Options
 
+Thrown by the core library.
+
 During parsing, if no `option_description` handles the given argument, the parse function generates an `unknown_option_error`.
 
 ```C++
@@ -56,6 +58,8 @@ class unknown_option_error : public parse_error {
 
 #### Missing Arguments
 
+Thrown by the core library.
+
 During parsing, if an `option_description` claims to handle an option but no argument is provided either via a packed argument or in a separate field, the parse function generates a `missing_argument_error`.
 
 ```C++
@@ -64,11 +68,15 @@ class missing_argument_error : public parse_error {
     missing_argument_error(std::size_t posn, std::size_t argn)
       :parse_error("missing_argument_error",posn,argn) {}
 };
+```
 
 #### Missing Arguments
 
+Thrown by the core library.
+
 During parsing, if an `option_description` handles an option and does not require an argument but one is nonetheless provided either via a packed argument or in a separate field, the parse function generates a `unexpected_argument_error `.
 
+```C++
 class unexpected_argument_error : public parse_error {
   public:
     unexpected_argument_error(std::size_t posn, std::size_t argn)
@@ -90,10 +98,3 @@ class invalid_argument_error : public parse_error {
 };
 ```
 
-```C++
-class unexpected_operand_error : public parse_error {
-  public:
-    unexpected_operand_error(std::size_t posn, std::size_t argn)
-        :parse_error("unexpected_operand_error",posn,argn) {}
-};
-```
