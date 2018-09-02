@@ -12,12 +12,12 @@ In the purest form of application development, only pure runtime errors generate
 
 1. If a pure runtime error is encountered, the library generates the appropriate exception based on the the error encountered. These exceptions are derived from `std::runtime_error`. The exception is intended to be caught by the libraries client application and recover appropriately. 
 
-1. If a pure logic error is encountered, the library's policy takes into account where and when the error occurs. 
+1. If a pure logic error is encountered, the library aborts with an assertion failure.
+
+1. If a hybrid error is encountered, the library's policy takes into account where and when the error occurs. 
 
    1. If the error is encountered prior to parsing, the library aborts the application with an assertion failure. For example, an invalid option specification string. In most uses of the library, these types of errors would abort the application prior to initial user input and should be easily diagnosable during unit testing. 
 
-   1. For errors generated in portions of the library that are associated with internationalization, appropriate exceptions are thrown. The reason that these are handled differently is because language translation is often a runtime function and depending on how the library is used, the error could only manifest itself in certain languages.
-
-These exceptions are derived from `std::logic_error` and are intended to allow client applications the choice of not handling the exception and thereby aborting the application or handling the exception and generating the appropriate developer feedback.
+   1. For errors generated in portions of the library that are associated with internationalization, appropriate exceptions are thrown. The reason that these are handled differently is because language translation is often a runtime function and depending on how the library is used, the error could only manifest itself in certain languages. These exceptions are derived from `std::logic_error` and are intended to allow client applications the choice of not handling the exception and thereby aborting the application or handling the exception and generating the appropriate developer feedback.
 
 ### Pure runtime errors
