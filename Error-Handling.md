@@ -8,6 +8,8 @@ Both the EZ Interface and the core library provides extensive support for handli
 
 * Hybrid Errors - These are errors that blur the line between pure runtime and logic errors. These can be a result of external input outside of the library but represent mistakes by the application developer. For example, loading internationalized content from an external dictionary that includes invalid substitution keys.
 
+### Error Handling
+
 In the purest form of application development, only pure runtime errors generate exceptions that are caught for error presentation to the user and recovery. Logic errors generate assertion failures, uncaught exceptions, or raise other failure mechanisms that cause the application to immediately terminate while providing error identification that is easy for the application developer to diagnose and fix. Since this is a library that is intended to be used by client applications, aborting the application may not always be the best policy--especially in the case of hybrid errors. The library therefore takes the following approach:
 
 1. If a pure runtime error is encountered, the library generates the appropriate exception based on the the error encountered. These exceptions are derived from `std::runtime_error`. The exception is intended to be caught by the libraries client application and recover appropriately. 
@@ -20,11 +22,11 @@ In the purest form of application development, only pure runtime errors generate
 
    1. For errors generated in portions of the library that are associated with internationalization, appropriate exceptions are thrown. The reason that these are handled differently is because language translation is often a runtime function and depending on how the library is used, the error could only manifest itself in certain languages. These exceptions are derived from `std::logic_error` and are intended to allow client applications the choice of not handling the exception and thereby aborting the application or handling the exception and generating the appropriate developer feedback.
 
-### Runtime errors
-
 All library-specific runtime errors are through a hierarchy derived from std::runtime_error. This exception hierarchy is described below and is intended to be easily localized.
 
-Errors related to parsing derive from `co::parse_error` which is derived from `std::runtime_error`. The `what()` method is generally not intended to be presented to the user. It includes two additional parameters, `posn` which is the nth operand or option that generated the exception and `argn` which is the nth argument presented to the parse.
+### Parse errors
+
+Errors related to parsing derive from `co::parse_error` which is derived from `std::runtime_error`. The `what()` method is generally not intended to be presented to the user. It includes two additional parameters, `posn` which is the nth operand or option that generated the exception and `argn` which is the nth argument presented to the parse. The library does not throw a `parse_error` but rather a further derived exception type specific to the type of error encountered.
 
 ```C++
 class parse_error : public std::runtime_error {
@@ -39,6 +41,10 @@ class parse_error : public std::runtime_error {
     std::size_t argument(void) const;
 };
 ```
+
+#### Unknown Options
+
+During parsing, if no `option_description` handles the given argument, the parse function generates an `unknown_option_error`.
 
 ```C++
 class unknown_option_error : public parse_error {
