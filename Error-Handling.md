@@ -54,6 +54,10 @@ class unknown_option_error : public parse_error {
 };
 ```
 
+#### Missing Arguments
+
+During parsing, if an `option_description` claims to handle an option but no argument is provided either via a packed argument or in a separate field, the parse function generates a `missing_argument_error`.
+
 ```C++
 class missing_argument_error : public parse_error {
   public:
@@ -61,12 +65,22 @@ class missing_argument_error : public parse_error {
       :parse_error("missing_argument_error",posn,argn) {}
 };
 
+#### Missing Arguments
+
+During parsing, if an `option_description` handles an option and does not require an argument but one is nonetheless provided either via a packed argument or in a separate field, the parse function generates a `unexpected_argument_error `.
+
 class unexpected_argument_error : public parse_error {
   public:
     unexpected_argument_error(std::size_t posn, std::size_t argn)
         :parse_error("unexpected_argument_error",posn,argn) {}
 };
 ```
+
+#### Invalid Arguments
+
+Thrown by the EZ Interface only.
+
+If an option argument or an operand fails to convert to the type specified by cmd_options::value<T>, an `invalid_argument_error` is thrown.
 
 ```C++
 class invalid_argument_error : public parse_error {
