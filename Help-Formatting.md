@@ -35,9 +35,26 @@ class basic_description_formatter {
 
 ### Default Formatter
 
-The default description formatter typesets each description in familiar and customizable two column output while providing rudimentary support for internationalized contents.
+The default description formatter typesets each description in familiar and customizable two column output while providing rudimentary support for internationalized contents. The default formatter assumes the output will be a monospaced font. For example:
 
-```C+++
+```bash
+> ./co_real --help
+Usage: regex [options]
+  --help                  produce help message
+  --output,-o <arg>       pathname for output
+  --macrofile,-m <arg>    full pathname of macro.h
+  --two,-t <arg>          preprocess both header and body
+  --body,-b <arg>         preprocess body in the header context
+  --libmakfile,-l <arg>   write include makefile for library
+  --mainpackage,-p <arg>  output dependency information
+  --depends,-d <arg>      write dependencies to <pathname>
+  --sources,-s <arg>      write source package list to <pathname>
+  --root,-r <arg>         treat <dirname> as project root directory
+```
+
+#### Synopsis
+
+```C++
 template<typename CharT>
 class basic_default_formatter : public basic_description_formatter<CharT> {
   public:
@@ -58,18 +75,23 @@ class basic_default_formatter : public basic_description_formatter<CharT> {
     virtual void key_column_indent(std::size_t n);
     virtual std::size_t key_column_indent(void) const;
 
-    
+    // The maximum width of the first column before the
+    // second column will wrap. Default is 24.
     virtual void key_column_width(std::size_t n);
     virtual std::size_t key_column_width(void) const;
 
+    // The padding between the first and second column.
+    // Default is 2
     virtual void column_pad(std::size_t n);
-
     virtual std::size_t column_pad(void) const;
 
+    // The maximum width of the output. That is, content
+    // will wrap if it extended beyond this value.
+    // Default is 72
     virtual void max_width(std::size_t n);
-
     virtual std::size_t max_width(void) const;
 
+    // Function to wrap the given string to 'width' 
     virtual string_type wrap(const string_type &str,
       std::size_t width) const;
 ```
