@@ -133,7 +133,7 @@ When formatting a particular `option_description`, if the contents of the first 
 
 #### Substitution Engine
 
-The default formatter includes a simple substitution engine designed to work with the EZ Interface and enabling a basic level of internationalization. For each of the `key_description`, `extended_description`, `value_description`, and `implicit_value_description` the substitution engine looks for specific replacement keystrings in the content obtained from the subject `option_description` and replaces them with accordingly. Given the `option_description` 'desc', the key strings are:
+The default formatter includes a simple substitution engine designed to work with the EZ Interface and enables a basic level of internationalization. For each of the `key_description`, `extended_description`, `value_description`, and `implicit_value_description` the substitution engine looks for specific replacement keystrings in the content obtained from the subject `option_description` and replaces them with accordingly. Given the `option_description` 'desc', the key strings are:
 
 * '%K' : replace with the contents of `desc.key_description()`
 
@@ -188,4 +188,23 @@ desc.extended_description = [](void) {
       "not provided}");
   };
 ```
+
+This enables local-depenant substitution to include support for languages with different ordering of various values. For example, suppose the function `translate(const std::string &msg)` replaces the given message argument with the local language equivalent version at runtime. Then given:
+
+```C++
+co::option_description desc = 
+  co::make_option("bar,b",
+  co::value<int>().description(translate(percent)).implicit(42), // argument optional
+  translate("This option takes an optional %V argument with a "
+  "%?I{default value of %I\%}{unspecified value} if not provided}"));
+```
+
+Executing in a German locale could produce:
+
+```bash
+  --bar,b <Prozent=[42]>    Diese Option verwendet ein optionales 
+                            Prozent-Argument mit einem Standardwert 
+                            von 42
+```
+
 [Previous: Custom Type Support](Custom-Type-Support) | [Next: Error Handling](Error-Handling)
