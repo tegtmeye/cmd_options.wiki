@@ -207,4 +207,10 @@ Executing in a German locale could produce:
                             von 42
 ```
 
+#### Text Wrapping
+
+The `extended_description()` field and any expanded contents are wrapped to produce a second column in the formatted help output. The wrapping engine assumes that each character represents a printed glyph and considers ASCII whitespace (one of `0x20,0x0c,0x0a,0x0d,0x09,0x0b`) as a break opportunity. A 'character' here is not a byte and therefore includes variable-width characters.
+
+While the default formatter wrapping engine is fairly simple, it is possible to acceptably wrap a fairly large amount of different dialects. This is because help-message language translation is an application developer function and is not something that receives unrestricted user input. For example, in many languages, not all whitespace represents a break opportunity. A language translator can replace a non-ASCII whitespace glyph that is a break opportunity with an ASCII space character and the default formatter will likely handle the wrapping acceptably as long as the output is a monospaced font--which is usually the case for terminal output.
+
 [Previous: Custom Type Support](Custom-Type-Support) | [Next: Error Handling](Error-Handling)
