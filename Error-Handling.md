@@ -118,7 +118,7 @@ class constraint_error : public std::runtime_error {
 
 Thrown by the EZ Interface Only
 
-At the conclusion of `parse_arguments`, if the number of operands or arguments are not between the number specified by `co::basic_constraint<>::occurrences()`, an occurrence_error is thrown.
+At the conclusion of `parse_arguments`, if the number of operands or arguments are not between the number specified by `co::basic_constraint<>::occurrences()`, an `occurrence_error` is thrown.
 
 Three additional parameters are available:
 
@@ -163,3 +163,46 @@ class mutually_exclusive_error : public constraint_error {
     const char * exclusive_mapped_key(void) const noexcept;;
 };
 ```
+
+#### Mutual Inclusion Error
+
+Thrown by the EZ Interface Only
+
+At the conclusion of `parse_arguments`, if different `mapped_key` does not exist in the `variable_map` that was previously specified to be required in conjunction with `co::constraint_error::mapped_key()`, a `mutually_inclusive_error ` exception is thrown.
+
+One additional parameters is available; `inclusive_mapped_key ` or the `variable_map` key that is missing that caused the exception to be thrown. It is useful for cases where multiple different `mapped_keys` are inclusive to the specified `mapped_key`.
+
+```C++
+class mutually_inclusive_error : public constraint_error {
+  public:
+    mutually_inclusive_error(const std::string &mapped_key,
+      const std::string &inclusive_mapped_key)
+        :constraint_error("mutually_inclusive_error",mapped_key),
+          _inclusive_mapped_key(inclusive_mapped_key) {}
+
+    const char * inclusive_mapped_key(void) const noexcept;
+};
+```
+
+### Formatting errors
+
+Thrown by the EZ Interface Only
+
+Errors related to invalid substitution sequences during formatting options into a help string using the default formatter throw `formatter_error` which is derived from `std::logic_error`. The `what()` method simply returns the name of the exception and is generally not intended to be presented to the user. It includes an additional parameter, `position` which is the number of bytes from the beginning of the substitution sequence.
+
+Since invalid substitution sequences often arise from externally-generated, internationalized code or translated strings, a std::logic_error` is thrown rather than aborting due an assertion error.
+
+N.B. The `position` method returns the number of _bytes_ from the beginning of the substitution sequence rather than the number of characters as this depends on the character encoding which is outside the scope of this library.
+
+```C++
+class formatter_error : public std::logic_error {
+  public:
+    formatter_error(const std::string &what, std::size_t posn)
+      :std::logic_error(what), _position(posn) {}
+
+    std::size_t position(void) const;
+};
+```
+
+
+
