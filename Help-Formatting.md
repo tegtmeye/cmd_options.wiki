@@ -131,4 +131,33 @@ When formatting a particular `option_description`, if the contents of the first 
                           wrapped.
 ```
 
+#### Substitution Engine
+
+The default formatter includes a simple substitution engine designed to work with the EZ Interface and enabling a basic level of internationalization. For each of the `key_description`, `extended_description`, `value_description`, and `implicit_value_description` the substitution engine looks for specific replacement keystrings in the content obtained from the subject `option_description` and replaces them with accordingly. Given the `option_description` 'desc', the key strings are:
+
+* '%K' : replace with the contents of `desc.key_description()`
+
+* '%E' : replace with the contents of `desc.extended_description()`
+
+* '%V' : replace with the contents of `desc.value_description()`
+
+* '%I' : replace with the contents of `desc.implicit_value_description()`
+
+If the `desc.XXX_description()` function is empty, the replacement is the empty string.
+
+For example:
+
+```C++
+desc.value_description = [](void) { return std::string("integer"); };
+desc.extended_description = [](void) {
+  return std::string(
+    "The foo option expects an %V argument.");
+};
+```
+
+Then, the replacement text would be: "The foo option expects an integer argument."
+
+
+The substitution engine also supports conditionals of the form `%?[*]{true_clause}{false_clause}` where '*' is replaced by one of 'K','E','V', or 'I'. If the `desc.XXX_description()` function is not empty for the given 'K','E','V', or 'I', then replace the entire sequence with the contents of the 'true_clause' otherwise replace it with the contents of the 'false_clause`.
+
 [Previous: Custom Type Support](Custom-Type-Support) | [Next: Error Handling](Error-Handling)
