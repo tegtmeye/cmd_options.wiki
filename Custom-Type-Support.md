@@ -145,4 +145,4 @@ desc.make_value = your_userdef_type_from_string<char>;
 
 For a full discussion on the `make_value` field in `options_description` see [Advanced Interface, Value Conversion](Value-Conversion).
 
-[Previous: Parsing Arguments](Parsing-Arguments) | [Next: Error Handling](Error-Handling)
+[Previous: Parsing Arguments](Parsing-Arguments) | [Next: Help Formatting](Help-Formatting)
