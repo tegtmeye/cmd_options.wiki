@@ -9,6 +9,26 @@ to_string(const std::vector<basic_option_description<CharT> > &grp,
   const basic_description_formatter<CharT> &fmt = basic_default_formatter<CharT>());
 ```
 
+For example:
+
+```C++
+int main (int argc, char *argv[])
+{
+  namespace co = cmd_options;
+
+  co::option_group gap{
+    co::make_option("help,h","Display a help message"),
+    ...
+  };
+
+ co::variable_map vm = co::parse_arguments(argv+1,argv+argc,grp);
+
+ if(vm.count("help")) {
+   std::cout << co::to_string(grp) << "\n";
+   return 0;
+ }
+```
+
 Actual formatting of each `basic_option_description<>` is handled by the `basic_description_formatter <>` through the `typeset_description` method. Additionally, if the `compare` method returns a non-empty `compare_type`, then `to_string` will sort the `basic_options_group<>` according to the comparison function prior to formatting. The `basic_default_formatter<>` (see below) is the default formatter but the user is free to supply a custom formatter if the default is insufficient.
 
 ```C++
@@ -35,7 +55,7 @@ class basic_description_formatter {
 
 ### Default Formatter
 
-The default description formatter typesets each description in familiar and customizable two column output while providing rudimentary support for internationalized contents. The default formatter assumes the output will be a monospaced font. For example:
+The default description formatter typesets each option only in familiar and customizable two column output while providing rudimentary support for internationalized contents. Operands are ignored. The default formatter assumes the output will be a monospaced font. For example:
 
 ```bash
 > ./co_real --help
@@ -51,6 +71,8 @@ Usage: regex [options]
   --sources,-s <arg>      write source package list to <pathname>
   --root,-r <arg>         treat <dirname> as project root directory
 ```
+
+N.B. The "Usage..." is not part of the automatic help message.
 
 #### Synopsis
 
@@ -96,5 +118,17 @@ class basic_default_formatter : public basic_description_formatter<CharT> {
       std::size_t width) const;
 ```
 
+Each customization parameter can be adjusted to suit the application style. For example, to remove the initial indent, simply set the `key_column_indent` parameter to zero. Each parameter is declared `virtual` so that a derived class can be created to replace a particular functionality. For example, the `max_width` function could be overridden to dynamically set the value to be the current width of the terminal.
+
+When formatting a particular `option_description`, if the contents of the first column extend beyond the value of `key_column_width`, the contents of the second column begin on the next line. For example:
+
+```bash
+> ./example --help
+  --help                  produce help message
+  --option_with_a_really_really_long_name
+                          This option has a really really long name and
+                          a really really long description that must be
+                          wrapped.
+```
 
 [Previous: Custom Type Support](Custom-Type-Support) | [Next: Error Handling](Error-Handling)
