@@ -132,7 +132,7 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
 
 ## ext_desc
 
-If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. The [default formatter](Formatted-Output) includes a simple substitution engine that will replace certain sequences with the human-readable descriptions of various option aspects. These are:
+If given, then `ext_desc` is simply a string containing a human-readable description of what the option does. This string is only used during formatted conversion to a help string. The [default formatter](Help-Formatting#default-formatter) includes a simple substitution engine that will replace certain sequences with the human-readable descriptions of various option aspects. These are:
 
    1. '%V' - Replace with the 'value' description as above.
    1. '%I' - Replace with the implicit value description as above
