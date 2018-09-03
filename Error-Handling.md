@@ -26,7 +26,7 @@ All library-specific runtime errors are through a hierarchy derived from std::ru
 
 ### Parse errors
 
-Errors related to parsing derive from `co::parse_error` which is derived from `std::runtime_error`. The `what()` method is generally not intended to be presented to the user. It includes two additional parameters, `posn` which is the nth operand or option that generated the exception and `argn` which is the nth argument presented to the parse. The library does not throw a `parse_error` but rather a further derived exception type specific to the type of error encountered.
+Errors related to parsing derive from `co::parse_error` which is derived from `std::runtime_error`. The `what()` method simply returns the name of the exception and is generally not intended to be presented to the user. It includes two additional parameters, `posn` which is the nth operand or option that generated the exception and `argn` which is the nth argument presented to the parse. The library does not throw a `parse_error` but rather a further derived exception type specific to the type of error encountered.
 
 ```C++
 class parse_error : public std::runtime_error {
@@ -98,3 +98,48 @@ class invalid_argument_error : public parse_error {
 };
 ```
 
+### Constraint errors
+
+In the EZ Interface, errors due to violations of specified constraints derive from `co::constraint_error` which is derived from `std::runtime_error`. The `what()` method simply returns the name of the exception and is generally not intended to be presented to the user. It includes an additional parameter, `mapped_key` that returns the `variable_map` key string that raised the exception. Neither the core library nor the EZ Interface throws a `co::constraint_error`. The EZ Interface throws one of the derived exceptions specific to the type of error encountered below.
+
+Since error checking that throws constraint violations only occurs during parse finalization, exceptions related to constraint checking are not thrown during calls to `parse_incremental_arguments`.
+
+```C++
+class constraint_error : public std::runtime_error {
+  public:
+    constraint_error(const std::string &mapped_key)
+      :std::runtime_error("constraint_error"), _mapped_key(mapped_key) {}
+
+    const char * mapped_key(void) const noexcept;
+};
+```
+
+#### Occurrence Error
+
+Thrown by the EZ Interface Only
+
+At the conclusion of `parse_arguments`, if the number of operands or arguments are not between the number specified by `co::basic_constraint<>::occurrences()`, an occurrence_error is thrown.
+
+Three additional parameters are available:
+
+1. `min` or the minimum number of acceptable occurrences for this `mapped_key`.
+
+1. `max` or the maximum number of acceptable occurrences for this `mapped_key`.
+
+1. `occurrences` or the number of times this `mapped_key` was occurred in the resulting `variable_map`.
+
+```C++
+class occurrence_error : public constraint_error {
+  public:
+    occurrence_error(const std::string &mapped_key, std::size_t min,
+      std::size_t max, std::size_t occurrences)
+        :constraint_error("occurrence_error",mapped_key), _min(min), _max(max),
+          _occurrences(occurrences) {}
+
+    const std::size_t min(void) const noexcept;
+
+    const std::size_t max(void) const noexcept;
+
+    const std::size_t occurrences(void) const noexcept;
+};
+```
