@@ -143,3 +143,23 @@ class occurrence_error : public constraint_error {
     const std::size_t occurrences(void) const noexcept;
 };
 ```
+
+#### Mutual Exclusion Error
+
+Thrown by the EZ Interface Only
+
+At the conclusion of `parse_arguments`, if different `mapped_key` exists in the `variable_map` that was previously specified to be forbidden in conjunction with `co::constraint_error::mapped_key()`, a `mutually_exclusive_error` exception is thrown.
+
+One additional parameters is available; `exclusive_mapped_key` or the `variable_map` key that existed to cause the exception to be thrown. It is useful for cases where multiple different `mapped_keys` are exclusive to the specified `mapped_key`.
+
+```C++
+class mutually_exclusive_error : public constraint_error {
+  public:
+    mutually_exclusive_error(const std::string &mapped_key,
+      const std::string &exclusive_mapped_key)
+        :constraint_error("mutually_exclusive_error",mapped_key),
+          _exclusive_mapped_key(exclusive_mapped_key) {}
+
+    const char * exclusive_mapped_key(void) const noexcept;;
+};
+```
