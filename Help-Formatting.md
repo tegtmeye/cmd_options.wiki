@@ -157,7 +157,35 @@ desc.extended_description = [](void) {
 
 Then, the replacement text would be: "The foo option expects an integer argument."
 
+The substitution engine also supports conditionals of the form `%?[*]{true_clause}{false_clause}` where '*' is replaced by one of 'K','E','V', or 'I'. If the `desc.XXX_description()` function is not empty for the given 'K','E','V', or 'I', then replace the entire sequence with the contents of the 'true_clause' otherwise replace it with the contents of the 'false_clause`. There can be no space between the 'true_clause' and the 'false_clause'. 
 
-The substitution engine also supports conditionals of the form `%?[*]{true_clause}{false_clause}` where '*' is replaced by one of 'K','E','V', or 'I'. If the `desc.XXX_description()` function is not empty for the given 'K','E','V', or 'I', then replace the entire sequence with the contents of the 'true_clause' otherwise replace it with the contents of the 'false_clause`.
+Replacement keystrings can be arbitrarily nested and the EZ Interface uses them extensively to create the default formatted help output. For example, given:
 
+```C++
+co::option_description desc = 
+  co::make_option("bar,b",
+  co::value<int>().description("percent").implicit(42), // argument optional
+  "This option takes an optional %V argument with a "
+  "%?I{default value of %I\%}{unspecified value} if not provided}");
+```
+
+In terms of formatted output, is equivalent to:
+
+```C++
+desc.key_description = [](void) {
+    return std::string("--bar,b%?V{ <%V%?I{=%I}{}>}{}");
+  };
+desc.value_description = [](void) {
+    return std::string("percent");
+  };
+desc.implicit_value_description = [](void) {
+    return std::string("42");
+  };
+desc.extended_description = [](void) {
+    return std::string(
+      "This option takes an optional %V argument with a "
+      "%?I{default value of %I\%}{unspecified value} if "
+      "not provided}");
+  };
+```
 [Previous: Custom Type Support](Custom-Type-Support) | [Next: Error Handling](Error-Handling)
