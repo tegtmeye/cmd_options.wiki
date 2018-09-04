@@ -1,0 +1,1 @@
+The EZ Interface includes several convenience functions that are used to appropriately populate the various `co::option_description` fields to provide the EZ Interface functionality. Each of these functions are exposed and freely available for use by library clients when wishing to only use portions of the EZ Interface.
