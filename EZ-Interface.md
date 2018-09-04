@@ -31,4 +31,8 @@ If `desc1` appears before `desc2` in the options group given to the parse functi
 
 The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Operands are always hidden in formatted output. See the [[FAQ | FAQ#why-doesnt-operands-participate-in-formatted-output ]] for why this is the case.
 
+## Parsing Arguments
+
+Parsing Arguments is the same for both the EZ Interface and the Advanced Interface. Simply supply a properly specified `co::options_group` to either the `co::parse_incremental_arguments` or the `parse_arguments` function optionally along with an existing `co::variable_map` and the _end-of-options_ identifier. See [Parsing Arguments](Parsing-Arguments) for more information.
+
 [Previous: Introduction](Introduction) | [Next: Defining Options](Defining-EZ-Interface-Options)
