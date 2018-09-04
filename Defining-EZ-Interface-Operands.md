@@ -151,4 +151,4 @@ If provided, an instance of `co::constrain` that evaluates the resulting `co::va
    vm = co::parse_arguments(grp,...); // OK
    ```
 
-[Previous: Defining options](Defining-EZ-Interface-Options) | [Next: Defining Constraints](Defining-EZ-Interface-Constraints)
+[Previous: Defining options](Defining-EZ-Interface-Options) | [Next: Custom Type Support](EZ-Interface-Custom-Type-Support)
