@@ -268,4 +268,4 @@ If provided, it is a single character that is used instead of the ASCII comma wh
    vm = co::parse_arguments(...desc...); // OK
    ```
 
-[Previous: EZ Interface](EZ-Interface) | [Next: Defining Operands](Defining-Operands)
+[Previous: EZ Interface](EZ-Interface) | [Next: Defining Operands](Defining-EZ-Interface-Operands)
