@@ -4,7 +4,6 @@
 1. [EZ Interface](EZ-Interface)
    1. [Defining Options](Defining-EZ-Interface-Options)
    1. [Defining Operands](Defining-EZ-Interface-Operands)
-   1. [Parsing Arguments](EZ-Interface-Parsing-Arguments)
    1. [Custom Type Support](EZ-Interface-Custom-Type-Support)
    1. [Help Formatting](EZ-Interface-Help-Formatting)
    1. [Error Handling](EZ-Interface-Error-Handling)
@@ -12,6 +11,7 @@
 1. [Advanced Interface](Advanced-Interface)
    1. [Customizing Option Syntax](Customizing-Option-Syntax)
    1. [Value Conversion](Value-Conversion)
+1. [Parsing Arguments](Parsing-Arguments)
 1. [Unicode Support](Unicode-Support)
 1. [Examples](Examples)
    1. Boost Equivalent
