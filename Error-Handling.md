@@ -204,5 +204,4 @@ class formatter_error : public std::logic_error {
 };
 ```
 
-
-
+[Previous: Help Formatting](Help-Formatting) | [Next: Customizing Behavior](Customizing-Behavior)
