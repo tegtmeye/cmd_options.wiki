@@ -215,4 +215,4 @@ While the default formatter wrapping engine is fairly simple, it is possible to 
 
 More robust text wrapping can be achieved by using an full-fledged external internationalization support library such as the [International Components for Unicode Library](site.icu-project.org).
 
-[Previous: Custom Type Support](Custom-Type-Support) | [Next: Error Handling](EZ-Interface-Error-Handling)
+[Previous: Custom Type Support](EZ-Interface-Custom-Type-Support) | [Next: Error Handling](EZ-Interface-Error-Handling)
