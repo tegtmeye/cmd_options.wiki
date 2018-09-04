@@ -31,3 +31,6 @@ split_opt_spec(const std::basic_string<CharT> &str, CharT delim);
 ```
 
 Where `str` is the input string and `delim` is the separating delimiter.
+
+### Specifying an Option's Key, Description, and mapped_key
+
