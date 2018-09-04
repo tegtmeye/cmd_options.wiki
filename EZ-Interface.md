@@ -31,4 +31,4 @@ If `desc1` appears before `desc2` in the options group given to the parse functi
 
 The EZ Interface uses free-functions to create an `option_description` with the required functionality based on the function's arguments. Each option can also be _hidden_. That is, it will fully participate in the parsing of the arguments but it will not be visible in any formatted output. Operands are always hidden in formatted output. See the [[FAQ | FAQ#why-doesnt-operands-participate-in-formatted-output ]] for why this is the case.
 
-[Previous: Introduction](Introduction) | [Next: Defining Options](Defining-Options)
+[Previous: Introduction](Introduction) | [Next: Defining Options](Defining-EZ-Interface-Options)
