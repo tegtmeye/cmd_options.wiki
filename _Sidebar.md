@@ -8,6 +8,7 @@
    1. [Custom Type Support](Custom-Type-Support)
    1. [Help Formatting](Help-Formatting)
    1. [Error Handling](Error-Handling)
+   1. [Customizing Behavior](Customizing-EZ-Interface-Behavior)
 1. [Advanced Interface](Advanced-Interface)
    1. [Customizing Option Syntax](Customizing-Option-Syntax)
    1. [Value Conversion](Value-Conversion)
