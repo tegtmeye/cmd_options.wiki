@@ -1,0 +1,1 @@
+[Previous: Defining options](Defining-EZ-Interface-Options) | [Next: Custom Type Support](EZ-Interface-Custom-Type-Support)
