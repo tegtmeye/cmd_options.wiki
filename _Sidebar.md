@@ -4,7 +4,6 @@
 1. [EZ Interface](EZ-Interface)
    1. [Defining Options](Defining-EZ-Interface-Options)
    1. [Defining Operands](Defining-EZ-Interface-Operands)
-   1. [Defining Constraints](Defining-EZ-Interface-Constraints)
    1. [Custom Type Support](EZ-Interface-Custom-Type-Support)
    1. [Help Formatting](EZ-Interface-Help-Formatting)
    1. [Error Handling](EZ-Interface-Error-Handling)
