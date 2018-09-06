@@ -84,3 +84,5 @@ Simply set the `option_description.unpack_option` field to either `unpack_posix`
 basic_option_description<CharT> desc;
 desc.unpack_option = unpack_gnu<[true or false],CharT>;
 ```
+
+### Setting the Default Option Spec
