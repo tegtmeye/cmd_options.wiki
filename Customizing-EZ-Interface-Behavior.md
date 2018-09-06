@@ -22,7 +22,7 @@ assert(std::all_of(option_name.begin(), option_name.end(),is_portable<CharT>));
 
 ### Splitting an Option-spec String
 
-The EZ Interface uses _option-spec_ string to define long and short names, and mapped keys. These are strings of the form: `long_opt[delim]short_opt[delim]mapped_key` where `long_opt` indicates the long option, `short_opt` indicates the short option, `mapped_key` indicates the key used in the resulting `variable_map`, and `denim` is a single character that separates these fields. All fields are optional but no two fields can appear adjacent to each other without `delim`. The EZ Interface provides a convenience function to split this option string based on `delim` and return the result in a `std::array<std::basic_string<CharT>,3>`.
+The EZ Interface uses _option-spec_ strings to define long and short names, and mapped keys. These are strings of the form: `long_opt[delim]short_opt[delim]mapped_key` where `long_opt` indicates the long option, `short_opt` indicates the short option, `mapped_key` indicates the key used in the resulting `variable_map`, and `delim` is a single character that separates these fields. All fields are optional but no two fields can appear adjacent to each other without `delim`. The EZ Interface provides a convenience function to split this option string based on `delim` and return the result in a `std::array<std::basic_string<CharT>,3>`.
 
 ```C++
 template<typename CharT>
@@ -32,5 +32,55 @@ split_opt_spec(const std::basic_string<CharT> &str, CharT delim);
 
 Where `str` is the input string and `delim` is the separating delimiter.
 
-### Specifying an Option's Key, Description, and mapped_key
+### Unpacking Functions
 
+The library provides two unpacking function for client use. A POSIX-strict and GNU-extended unpacking function.
+
+The `unpack_posix` function unpacks arguments of the form:
+
+`"-f", "-fabcde"`
+
+if `uses_packed_flags` is `true` then:
+
+`"-fabcde"` is equivalent to `"-f -a -b -c -d -e"`
+
+otherwise
+
+`"f"` is the key and `"abide"` is the value
+
+```C++
+template<bool uses_packed_flags, typename CharT>
+basic_option_pack<CharT> unpack_posix(const std::basic_string<CharT> &str);
+```
+
+The `unpack_GNU` GNU extension (long option) to POSIX argument syntax. Unpack arguments in the form:
+
+POSIX:
+if uses_packed_flags is true then:
+
+`"-fabcde"` is equivalent to `"-f -a -b -c -d -e"`
+
+otherwise
+
+`"f"` is the key and `"abcde"` is the value
+
+GNU:
+`"--key"`
+`"--key=value"`
+
+where:
+
+first form: `"key"` is the key and `""` is the value
+second form: `"key"` is the key and `"value"` is the value
+
+```C++
+template<bool uses_packed_flags, typename CharT>
+basic_option_pack<CharT> unpack_gnu(const std::basic_string<CharT> &str)
+```
+
+Simply set the `option_description.unpack_option` field to either `unpack_posix` or `unpack_gnu` as desired:
+
+```C++
+basic_option_description<CharT> desc;
+desc.unpack_option = unpack_gnu<[true or false],CharT>;
+```
