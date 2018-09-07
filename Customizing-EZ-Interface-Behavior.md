@@ -86,3 +86,5 @@ desc.unpack_option = unpack_gnu<[true or false],CharT>;
 ```
 
 ### Setting the Default Option Spec
+
+The EZ Interface uses a convenience function to set the appropriate unpacking function, `key_description`, and `mapped_key` based on the provided `opt_spec`. For information on the syntax of the `opt_spec` string, see [Defining Options](Defining-EZ-Interface-Options#opt_spec)
