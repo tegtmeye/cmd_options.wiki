@@ -121,7 +121,7 @@ Conversion is provided by setting the `desc.make_value` field to an internal fun
 
 ### Setting the Default Operand Value
 
-The EZ Interface uses a convenience function to set the appropriate operand value conversion functionality. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Options](Defining-EZ-Interface-Operands#value).
+The EZ Interface uses a convenience function to set the appropriate operand value conversion functionality. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Operands](Defining-EZ-Interface-Operands#value).
 
 ```C++
 template<typename T, typename CharT>
@@ -130,3 +130,28 @@ inline void set_default_operand_value(const basic_value<T,CharT> &val,
 ```
 
 Conversion is provided by setting the `desc.make_value` field to an internal function that calls `convert_value<T>::from_string();` The result of this conversion is provided as a parameter to the `value` callback if provided. Likewise, the `desc.make_implicit_value` is set to an internal function that returns the implicit value stored in `val` if provided. No description fields are set as operands do not participate in help formatting. See [custom type support](EZ-Interface-Custom-Type-Support#conversion-by-specializing-cmd_optionsconvert_value) for information on `convert_value<>`.
+
+### Setting the Default Operand Key
+
+The EZ Interface uses a convenience function to set the appropriate operand key and the operands position and argument location if applicable. This function is available for use by client libraries. For information on appropriately configuring the position and argument number parameters see the `at_position` and `at_argument` methods in [Defining Operands](Defining-EZ-Interface-Operands#constraints).
+
+```C++
+template<typename CharT>
+inline void set_default_operand_key(const std::basic_string<CharT> &key,
+  int posn, int argn, basic_option_description<CharT> &desc)
+```
+
+The `desc.mapped_key` field is set to an internal function that returns `key` as the mapped key if the parsed operand's position and argument number equal `posn` and `argn` respectively unless `posn` and `argn` are less than zero.
+
+### Setting the Default Constraints
+
+The EZ Interface uses a convenience function to set the appropriate constraints for both options and operands. This function is available for use by client libraries. For information on appropriately configuring the `constraint` parameter see [Defining Options](Defining-EZ-Interface-Options#constraints) or [Defining Operands](Defining-EZ-Interface-Operands#constraints).
+
+```C++
+template<typename CharT>
+void set_default_constraints(const basic_constraint<CharT> &cnts,
+  basic_option_description<CharT> &desc,
+  const std::basic_string<CharT> &mapped_key);
+```
+
+The `desc.finalize` field is set to an internal function that evaluates the number of occurrences and mutual (in)exclusivity of the `mapped_key` in the provided `variable_map` throwing `occurrence_error`, `mutually_inclusive_error`, and `mutually_exclusive_error` respectively if violated.
