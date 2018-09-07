@@ -96,7 +96,7 @@ set_default_option_spec(const std::basic_string<CharT> &opt_spec, CharT delim,
   basic_option_description<CharT> &desc, bool hidden);
 ```
 
-Results are stored in the provided `desc` `option_description`.
+Results are stored in the provided `option_description` parameter `desc`.
 
 The `opt_spec` string is the given option specification string. The `delim` parameter delimits the long, short, and mapped key substrings contained in `opt_spec`. The `opt_spec` and `delim` parameters are provided verbatim to the `split_opt_spec` convenience [function](#splitting-an-option-spec-string). Functionality regarding the long, short, and mapped key string is identical to default `make_option` EZ Interface function. If a long or a long and short option string is provided, the `desc.unpack_option` field is set to the `unpack_gnu` [unpack function](unpacking-functions). If just the short option string is used, the `desc.unpack_option` field is set to the `unpack_posix` [unpack function](unpacking-functions). If a mapped key string is not provided, the long option string is used as the mapped key string otherwise it is the short option string. The final mapped key string is returned in the `desc.mapped_key` field and is the function call return value.
 
@@ -106,7 +106,7 @@ The `uses_packed_flags` template value is passed directly to the resulting [unpa
 
 ### Setting the Default Option Value
 
-The EZ Interface uses a convenience function to set the appropriate value conversion functionality if an argument is optional or required. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Options](Defining-EZ-Interface-Options#value).
+The EZ Interface uses a convenience function to set the appropriate option value conversion functionality if an argument is optional or required. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Options](Defining-EZ-Interface-Options#value).
 
 ```C++
 template<typename T, typename CharT>
@@ -114,6 +114,19 @@ inline void set_default_option_value(const basic_value<T,CharT> &val,
   basic_option_description<CharT> &desc);
 ```
 
-Results are stored in the provided `desc` `option_description`.
+Results are stored in the provided `option_description` parameter `desc`.
 
 Conversion is provided by setting the `desc.make_value` field to an internal function that calls `convert_value<T>::from_string();` The result of this conversion is provided as a parameter to the `value` callback if provided. Likewise, the `desc.make_implicit_value` is set to an internal function that returns the implicit value stored in `val` if provided. Implicit value description is provided by an internal function that calls `convert_value<T>::to_string();` See [custom type support](EZ-Interface-Custom-Type-Support#conversion-by-specializing-cmd_optionsconvert_value) for information on `convert_value<>`.
+
+
+### Setting the Default Operand Value
+
+The EZ Interface uses a convenience function to set the appropriate operand value conversion functionality. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Options](Defining-EZ-Interface-Operands#value).
+
+```C++
+template<typename T, typename CharT>
+inline void set_default_operand_value(const basic_value<T,CharT> &val,
+  basic_option_description<CharT> &desc);
+```
+
+Conversion is provided by setting the `desc.make_value` field to an internal function that calls `convert_value<T>::from_string();` The result of this conversion is provided as a parameter to the `value` callback if provided. Likewise, the `desc.make_implicit_value` is set to an internal function that returns the implicit value stored in `val` if provided. No description fields are set as operands do not participate in help formatting. See [custom type support](EZ-Interface-Custom-Type-Support#conversion-by-specializing-cmd_optionsconvert_value) for information on `convert_value<>`.
