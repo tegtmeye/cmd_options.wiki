@@ -87,4 +87,13 @@ desc.unpack_option = unpack_gnu<[true or false],CharT>;
 
 ### Setting the Default Option Spec
 
-The EZ Interface uses a convenience function to set the appropriate unpacking function, `key_description`, and `mapped_key` based on the provided `opt_spec`. For information on the syntax of the `opt_spec` string, see [Defining Options](Defining-EZ-Interface-Options#opt_spec)
+The EZ Interface uses a convenience function to set the appropriate unpacking function, `key_description`, and `mapped_key` based on the provided `opt_spec`. This function is available for use by client libraries. For information on the syntax of the `opt_spec` string, see [Defining Options](Defining-EZ-Interface-Options#opt_spec).
+
+```C++
+template<bool uses_packed_flags, typename CharT>
+std::basic_string<CharT>
+set_default_option_spec(const std::basic_string<CharT> &opt_spec, CharT delim,
+  basic_option_description<CharT> &desc, bool hidden);
+```
+
+The `opt_spec` string is the given option specification string. The `delim` parameter delimits the long, short, and mapped key substrings contained in `opt_spec`. The `opt_spec` and `delim` parameters are provided verbatim to the `split_opt_spec` convenience [function](#splitting-an-option-spec-string).
