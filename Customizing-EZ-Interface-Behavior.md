@@ -103,3 +103,17 @@ The `opt_spec` string is the given option specification string. The `delim` para
 If the `hidden` parameter is true, the provided `option_description` is configured to not participate in [help formatting](EZ-Interface-Help-Formatting) otherwise the `desc.key_description` field is set to the following value: `%?V{ <%V%?I{=%I}{}>}{}`.
 
 The `uses_packed_flags` template value is passed directly to the resulting [unpack function](unpacking-functions).
+
+### Setting the Default Option Value
+
+The EZ Interface uses a convenience function to set the appropriate value conversion functionality if an argument is optional or required. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Options](Defining-EZ-Interface-Options#value).
+
+```C++
+template<typename T, typename CharT>
+inline void set_default_option_value(const basic_value<T,CharT> &val,
+  basic_option_description<CharT> &desc);
+```
+
+Results are stored in the provided `desc` `option_description`.
+
+Conversion is provided by setting the `desc.make_value` field to an internal function that calls `convert_value<T>::from_string();` The result of this conversion is provided as a parameter to the `value` callback if provided. Likewise, the `desc.make_implicit_value` is set to an internal function that returns the implicit value stored in `val` if provided. Implicit value description is provided by an internal function that calls `convert_value<T>::to_string();` See [custom type support](EZ-Interface-Custom-Type-Support#conversion-by-specializing-cmd_optionsconvert_value) for information on `convert_value<>`.
