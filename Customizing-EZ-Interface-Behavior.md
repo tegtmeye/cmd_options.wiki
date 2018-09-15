@@ -107,7 +107,8 @@ The `opt_spec` string is the given option specification string. The `delim` para
 If the `hidden` parameter is true, the provided `option_description` is configured to not participate in [help formatting](EZ-Interface-Help-Formatting) otherwise the `desc.key_description` field is set to the following value: `%?V{ <%V%?I{=%I}{}>}{}`.
 
 If using the [Advanced Interface](Advanced-Interface), equivalent to:
-```
+
+```C++
 option_description desc;
 
 desc.unpack_option = /* unpack_posix or unpack_gnu */
@@ -121,7 +122,7 @@ if(!hidden) {
       return string_type("%?V{ <%V%?I{=%I}{}>}{}");
     };
 }
-``
+```
 
 The `uses_packed_flags` template value is passed directly to the resulting [unpack function](unpacking-functions).
 
@@ -138,6 +139,54 @@ inline void set_default_option_value(const basic_value<T,CharT> &val,
 Results are stored in the provided `option_description` parameter `desc`.
 
 Conversion is provided by setting the `desc.make_value` field to an internal function that calls `convert_value<T>::from_string();` The result of this conversion is provided as a parameter to the `value` callback if provided. Likewise, the `desc.make_implicit_value` is set to an internal function that returns the implicit value stored in `val` if provided. Implicit value description is provided by an internal function that calls `convert_value<T>::to_string();` See [custom type support](EZ-Interface-Custom-Type-Support#conversion-by-specializing-cmd_optionsconvert_value) for information on `convert_value<>`.
+
+If using the [Advanced Interface](Advanced-Interface), equivalent to:
+
+```C++
+option_description desc;
+
+if(/* val has a description set */) {
+  desc.value_description = [](void) {
+      /* return description set in val */
+    };
+}
+
+if(/* val has an implicit value set */) {
+  desc.make_implicit_value = [=](const string_type &,
+    const variable_map_type &)
+  {
+    if(/* val has am callback set */) {
+      /* invoke the callback with the implicit value */
+    }
+
+    return any(/* the implicit value */);
+  };
+  desc.implicit_value_description = [=](void) {
+    string_type str;
+    convert_value<T>::to_string(str,/* the implicit value */);
+    return str;
+  };
+}
+
+desc.make_value = [=](const string_type &, std::size_t posn, std::size_t argn,
+  const string_type &in_val, const variable_map_type &)
+{
+  try {
+    const T &result = convert_value<T>::from_string(in_val);
+
+    if(/* val has am callback set */) {
+      /* invoke the callback with the result */
+    }
+
+    return any(result);
+  }
+  catch (...) {
+    std::throw_with_nested(invalid_argument_error{posn,argn});
+  }
+};
+
+```
+
 
 
 ### Setting the Default Operand Value
