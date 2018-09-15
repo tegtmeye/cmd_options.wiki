@@ -12,7 +12,7 @@ inline bool is_portable(CharT c)
 }
 ```
 
-This predicate can be used the conformity of a string by:
+This predicate can be used to check the conformity of a string by:
 
 ```C++
 std::basic_string<CharT> option_name;
@@ -22,7 +22,7 @@ assert(std::all_of(option_name.begin(), option_name.end(),is_portable<CharT>));
 
 ### Splitting an Option-spec String
 
-The EZ Interface uses _option-spec_ strings to define long and short names, and mapped keys. These are strings of the form: `long_opt[delim]short_opt[delim]mapped_key` where `long_opt` indicates the long option, `short_opt` indicates the short option, `mapped_key` indicates the key used in the resulting `variable_map`, and `delim` is a single character that separates these fields. All fields are optional but no two fields can appear adjacent to each other without `delim`. The EZ Interface provides a convenience function to split this option string based on `delim` and return the result in a `std::array<std::basic_string<CharT>,3>`.
+The EZ Interface uses _option-spec_ strings to define long and short names, and mapped keys. These are strings of the form: `long_opt[delim]short_opt[delim]mapped_key` where `long_opt` indicates the long option, `short_opt` indicates the short option, `mapped_key` indicates the key used in the resulting `variable_map`, and `delim` is a single character that separates these fields. All fields are optional but no two fields can appear adjacent to each other without `delim`. The EZ Interface provides a convenience function to split this option string based on `delim` and return the result in a `std::array<std::basic_string<CharT>,3>` where each element is the `long_key` the `short_key` and the `mapped_key` respectively. If one was not provided in the option specification, the returned string is empty.
 
 ```C++
 template<typename CharT>
@@ -30,11 +30,13 @@ inline std::array<std::basic_string<CharT>,3>
 split_opt_spec(const std::basic_string<CharT> &str, CharT delim);
 ```
 
-Where `str` is the input string and `delim` is the separating delimiter.
+Where `str` is the option specification string and `delim` is the separating delimiter.
 
 ### Unpacking Functions
 
-The library provides two unpacking function for client use. A POSIX-strict and GNU-extended unpacking function.
+The library provides two unpacking function for client use.
+
+#### POSIX-strict
 
 The `unpack_posix` function unpacks arguments of the form:
 
@@ -52,6 +54,8 @@ otherwise
 template<bool uses_packed_flags, typename CharT>
 basic_option_pack<CharT> unpack_posix(const std::basic_string<CharT> &str);
 ```
+
+#### GNU-extended
 
 The `unpack_GNU` GNU extension (long option) to POSIX argument syntax. Unpack arguments in the form:
 
