@@ -106,6 +106,23 @@ The `opt_spec` string is the given option specification string. The `delim` para
 
 If the `hidden` parameter is true, the provided `option_description` is configured to not participate in [help formatting](EZ-Interface-Help-Formatting) otherwise the `desc.key_description` field is set to the following value: `%?V{ <%V%?I{=%I}{}>}{}`.
 
+If using the [Advanced Interface](Advanced-Interface), equivalent to:
+```
+option_description desc;
+
+desc.unpack_option = /* unpack_posix or unpack_gnu */
+desc.mapped_key = [](const string_type &_opt, std::size_t, std::size_t,
+      const variable_map_type &) 
+  {
+    /* return appropriate mapped_key depending on opt_spec */
+  };
+if(!hidden) {
+  desc.key_description = [](void) {
+      return string_type("%?V{ <%V%?I{=%I}{}>}{}");
+    };
+}
+``
+
 The `uses_packed_flags` template value is passed directly to the resulting [unpack function](unpacking-functions).
 
 ### Setting the Default Option Value
