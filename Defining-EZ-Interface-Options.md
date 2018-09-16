@@ -193,14 +193,54 @@ See [Unicode Support](Unicode-Support) for how to use this string with local dia
 If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. `co::constrain` has the summary:
 
    ```C++
-   struct constrain {
-     constraint & occurrences(std::size_t n);
-     constraint & occurrences(std::size_t n, std::size_t m);
-     constraint & mutually_exclusive(const std::vector<std::string> &mapped_key_vec);
-     constraint & mutually_inclusive(const std::vector<std::string> &mapped_key_vec);
-     constraint & at_position(int n);
-     constraint & at_argument(int n);
+   template<typename CharT>
+   class basic_constraint {
+     public:
+       typedef std::basic_string<CharT> string_type;
+
+       int at_position(void) const;
+
+       /*
+         Negative indicates no constraint
+       */
+       basic_constraint<CharT> & at_position(int n);
+
+       int at_argument(void) const;
+
+       /*
+         Negative indicates no constraint
+       */
+       basic_constraint<CharT> & at_argument(int n);
+
+       std::size_t min_occurrence(void) const;
+
+       std::size_t max_occurrence(void) const;
+
+       /*
+         Constrain the number of occurrences to exactly \c n
+       */
+       basic_constraint<CharT> & occurrences(std::size_t n);
+
+       /*
+         Constrain the number of occurrences to between \c n and \c m
+
+         assert \c must be smaller than \m
+       */
+       basic_constraint<CharT> & occurrences(std::size_t n, std::size_t m);
+
+       const std::vector<string_type> & mutually_exclusive(void) const;
+
+       basic_constraint<CharT> &
+       mutually_exclusive(const std::vector<string_type> &mapped_key_vec);
+
+       const std::vector<string_type> & mutually_inclusive(void) const;
+
+       basic_constraint<CharT> &
+       mutually_inclusive(const std::vector<string_type> &mapped_key_vec);
    };
+
+   typedef basic_constraint<char> constrain;
+   typedef basic_constraint<wchar_t> wconstrain;
    ```
 
    Setting `occurrences(n)` or `occurrences(n,m)` causes an error to be thrown unless exactly `n` or between `n` and `m` occurrences of the option are seen. For example:
