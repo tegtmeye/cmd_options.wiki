@@ -252,6 +252,7 @@ If using the [Advanced Interface](Advanced-Interface), equivalent to:
 
 ```C++
 option_description desc;
+
 // posn and argn are integers and the position and argument constraints or -1 for any
 if(posn >= 0 || argn >= 0) {
   desc.mapped_key = [=](const string_type &, std::size_t _posn,
@@ -283,3 +284,29 @@ void set_default_constraints(const basic_constraint<CharT> &cnts,
 ```
 
 The `desc.finalize` field is set to an internal function that evaluates the number of occurrences and mutual (in)exclusivity of the `mapped_key` in the provided `variable_map` throwing `occurrence_error`, `mutually_inclusive_error`, and `mutually_exclusive_error` respectively if violated.
+
+If using the [Advanced Interface](Advanced-Interface), equivalent to:
+
+```C++
+option_description desc;
+
+desc.finalize = [=](const basic_variable_map<CharT> &vm) {
+  std::size_t occurrances = vm.count(mapped_key);
+  if(occurrances > /* */cnts._max || occurrances < cnts._min) {
+    throw occurrence_error(mapped_key,cnts._min,cnts._max,
+      occurrances);
+  }
+
+  if(occurrances) {
+    for(auto &exclusive_key : cnts._mutually_exclusive) {
+      if(vm.count(exclusive_key) != 0)
+        throw mutually_exclusive_error(mapped_key,exclusive_key);
+    }
+
+    for(auto &inclusive_key : cnts._mutually_inclusive) {
+      if(vm.count(inclusive_key) == 0)
+        throw mutually_inclusive_error(mapped_key,inclusive_key);
+    }
+  }
+};
+```
