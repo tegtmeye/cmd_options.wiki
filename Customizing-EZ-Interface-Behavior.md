@@ -201,6 +201,41 @@ inline void set_default_operand_value(const basic_value<T,CharT> &val,
 
 Conversion is provided by setting the `desc.make_value` field to an internal function that calls `convert_value<T>::from_string();` The result of this conversion is provided as a parameter to the `value` callback if provided. Likewise, the `desc.make_implicit_value` is set to an internal function that returns the implicit value stored in `val` if provided. No description fields are set as operands do not participate in help formatting. See [custom type support](EZ-Interface-Custom-Type-Support#conversion-by-specializing-cmd_optionsconvert_value) for information on `convert_value<>`.
 
+If using the [Advanced Interface](Advanced-Interface), equivalent to:
+
+```C++
+option_description desc;
+
+if(/* val has an implicit value set */) {
+  desc.make_value = [=](const string_type &, std::size_t, std::size_t,
+  const string_type &, const variable_map_type &)
+  {
+    if(/* val has am callback set */) {
+      /* invoke the callback with the implicit value */
+    }
+
+    return any(/* the implicit value */);
+  };
+}
+else {
+desc.make_value = [=](const string_type &, std::size_t posn, std::size_t argn,
+  const string_type &in_val, const variable_map_type &)
+{
+  try {
+    const T &result = convert_value<T>::from_string(in_val);
+
+    if(/* val has am callback set */) {
+      /* invoke the callback with the result */
+    }
+
+    return any(result);
+  }
+  catch (...) {
+    std::throw_with_nested(invalid_argument_error{posn,argn});
+  }
+}
+```
+
 ### Setting the Default Operand Key
 
 The EZ Interface uses a convenience function to set the appropriate operand key and the operands position and argument location if applicable. This function is available for use by client libraries. For information on appropriately configuring the position and argument number parameters see the `at_position` and `at_argument` methods in [Defining Operands](Defining-EZ-Interface-Operands#constraints).
@@ -212,6 +247,29 @@ inline void set_default_operand_key(const std::basic_string<CharT> &key,
 ```
 
 The `desc.mapped_key` field is set to an internal function that returns `key` as the mapped key if the parsed operand's position and argument number equal `posn` and `argn` respectively unless `posn` and `argn` are less than zero.
+
+If using the [Advanced Interface](Advanced-Interface), equivalent to:
+
+```C++
+option_description desc;
+// posn and argn are integers and the position and argument constraints or -1 for any
+if(posn >= 0 || argn >= 0) {
+  desc.mapped_key = [=](const string_type &, std::size_t _posn,
+    std::size_t _argn, const variable_map_type &)
+  {
+    if((posn<0 || posn == _posn) && (argn<0 || argn == _argn))
+      return std::make_pair(true,key);
+    return std::make_pair(false,std::basic_string<CharT>());
+  };
+}
+else {
+  desc.mapped_key = [=](const string_type &, std::size_t, std::size_t,
+    const variable_map_type &)
+  {
+    return std::make_pair(true,key);
+  };
+}
+```
 
 ### Setting the Default Constraints
 
