@@ -1,4 +1,226 @@
-The Advance Interface is simply an `options_description` type with exposed function object fields. Depending on whether the field is set or not and what the field returns determines the parse behavior. Client applications can configure the field functions as desired so long as the pre- and post-conditions are maintained.
+The Advance Interface is simply two structures that are configured according to the desired behavior. One is the returned value from an option unpack function and the other is the option (or operand) description itself. Depending on whether the field is set or not and what the field returns determines the parse behavior. Client applications can configure the fields as desired so long as the pre- and post-conditions are maintained.
+
+
+### `basic_option_pack`
+
+Structure describing an unpacked argument. Its important to understand that this structure is intended to represent an unpacked argument, not its semantic value. That is to say, the function that returns an object of this type should not determine if the _value_ of the option is value, for example whether `--foo` is a valid option for this application, but rather whether or not `--foo` is a valid syntax and can be decomposed into an option, packed options, and a value if so specified. The reason for an intermediate return value here is a byproduct of the many different ways that an option argument can be packed together and having a single function that unpacks an option without actually determining if the option has a valid value for the current application removes the complexities of determining syntax validity from the code that determines its value validity.
+
+For example: here are some known ways that option arguments can be represented:
+
+```
+1) --foo bar    = long option, key=foo, value=bar
+                : prefix = "--"
+                : raw_key = "foo"
+                : packed_arguments = ""
+                : value = ""
+                : value_provided = false.
+
+2) --foo=bar    = long option, key=foo, value=bar
+                : prefix = "--"
+                : raw_key = "foo"
+                : packed_arguments = ""
+                : value = "bar"
+                : value_provided = true
+
+3) -foo bar     = long option, key=foo, value=bar
+                : prefix = "-"
+                : raw_key = "foo"
+                : packed_arguments = ""
+                : value = ""
+                : value_provided = false
+
+2) -foo=bar     = long option, key=foo, value=bar
+                : prefix = "-"
+                : raw_key = "foo"
+                : packed_arguments = ""
+                : value = "bar"
+                : value_provided = true
+
+5) -f bar       = short option, key=f, value=bar
+                : prefix = "-"
+                : raw_key = "f"
+                : packed_arguments = ""
+                : value = ""
+                : value_provided = false
+
+6) -fBar        = short option, key=f, value=Bar
+                : prefix = "-"
+                : raw_key = "f"
+                : packed_arguments = ""
+                : value = "Bar"
+                : value_provided = true
+
+7) -fbar        = 4 short options with keys: 'f', 'b', 'a', and 'r'
+                : prefix = "-"
+                : raw_key = "f"
+                : packed_arguments = {"-b","-a","-r"}
+                : value = ""
+                : value_provided = false
+
+8) -fbar        = long flag, key=bar, value=true
+                : prefix = "-"
+                : raw_key = "bar"
+                : packed_arguments = ""
+                : value = "true"
+                : value_provided = true
+
+8) -fno-bar     = long flag, key=bar, value=false
+                : prefix = "-"
+                : raw_key = "bar"
+                : packed_arguments = ""
+                : value = "false"
+                : value_provided = true
+
+9) -Wl,<args>   = long flag, key=Wl, value=<args>
+                : prefix = "-"
+                : raw_key = "Wl"
+                : packed_arguments = ""
+                : value = "<args>"
+                : value_provided = true
+```
+
+```C++
+template<typename CharT>
+struct basic_option_pack {
+  typedef std::basic_string<CharT> string_type;
+  typedef std::vector<string_type> packed_arg_seq;
+
+  bool did_unpack;
+  bool value_provided;
+  string_type prefix;
+  string_type raw_key;
+  packed_arg_seq packed_arguments;
+  string_type value;
+};
+```
+
+```C++
+/*
+  Structure describing an unpacked argument.
+
+  bool did_unpack;
+  bool value_provided;
+  string_type prefix;
+  string_type raw_key;
+  std::vector<string_type> packed_arguments;
+  string_type value;
+
+  The elements represent:
+    - \c did_unpack A boolean value indicating that the structure
+    contains the result of unpacking the given argument into its
+    constitute properties.
+
+    - \c value_provided A boolean value indicating that the argument
+      contained a packed value. This is necessary because it is possible
+      to explicitly provide an empty value
+
+    - \c prefix A string specifying the option prefix, ie '-' or '--'
+
+    - \c raw_key A string containing the raw key.
+
+    - \c packed_arguments A vector of strings containing any remaining
+    packed arguments if present. If the arguments require a prefix, they
+    must be prepended to each argument otherwise it will be considered an
+    operand argument. For example, if you wish to allow "-abcd" to be
+    equivalent to "-a -b --cat=dog -d", then the raw key is "a" and the
+    packed options are: {"-b","--cat=dog","d"}. An appropriate unpack
+    method could add packed arguments for other reasons. For example, if
+    "-b" always implies a hidden (deprecated) "--bar_old", then raw_key
+    is "b" and include "--bar_old" to the packed arguments;
+
+    - \c value A string containing the value if present.
+
+
+
+  This structure is intended to represent an unpacked argument, not it's
+  semantic value and is a byproduct of the many different ways that an
+  option argument can be packed together. For example: here are some
+  known ways that option arguments can be represented:
+
+      1) --foo bar    = long option, key=foo, value=bar
+                      : prefix = "--"
+                      : raw_key = "foo"
+                      : packed_arguments = ""
+                      : value = ""
+                      : value_provided = false.
+
+      2) --foo=bar    = long option, key=foo, value=bar
+                      : prefix = "--"
+                      : raw_key = "foo"
+                      : packed_arguments = ""
+                      : value = "bar"
+                      : value_provided = true
+
+      3) -foo bar     = long option, key=foo, value=bar
+                      : prefix = "-"
+                      : raw_key = "foo"
+                      : packed_arguments = ""
+                      : value = ""
+                      : value_provided = false
+
+      2) -foo=bar     = long option, key=foo, value=bar
+                      : prefix = "-"
+                      : raw_key = "foo"
+                      : packed_arguments = ""
+                      : value = "bar"
+                      : value_provided = true
+
+      5) -f bar       = short option, key=f, value=bar
+                      : prefix = "-"
+                      : raw_key = "f"
+                      : packed_arguments = ""
+                      : value = ""
+                      : value_provided = false
+
+      6) -fBar        = short option, key=f, value=Bar
+                      : prefix = "-"
+                      : raw_key = "f"
+                      : packed_arguments = ""
+                      : value = "Bar"
+                      : value_provided = true
+
+      7) -fbar        = 4 short options with keys: 'f', 'b', 'a', and 'r'
+                      : prefix = "-"
+                      : raw_key = "f"
+                      : packed_arguments = {"-b","-a","-r"}
+                      : value = ""
+                      : value_provided = false
+
+      8) -nobar       = long flag, key=bar, value=false
+                      : prefix = "-"
+                      : raw_key = "bar"
+                      : packed_arguments = ""
+                      : value = "false"
+                      : value_provided = true
+
+      9) -Wl,<args>   = long flag, key=Wl, value=<args>
+                      : prefix = "-"
+                      : raw_key = "Wl"
+                      : packed_arguments = ""
+                      : value = "<args>"
+                      : value_provided = true
+*/
+template<typename CharT>
+struct basic_option_pack {
+  typedef std::basic_string<CharT> string_type;
+  typedef std::vector<string_type> packed_arg_seq;
+
+  bool did_unpack;
+  bool value_provided;
+  string_type prefix;
+  string_type raw_key;
+  packed_arg_seq packed_arguments;
+  string_type value;
+};
+
+typedef basic_option_pack<char> option_pack;
+typedef basic_option_pack<wchar_t> woption_pack;
+typedef basic_option_pack<char16_t> option_pack16;
+typedef basic_option_pack<char32_t> option_pack32;
+```
+
+
+
 
 ```C++
 template<typename CharT>
