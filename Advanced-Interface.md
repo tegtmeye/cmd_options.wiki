@@ -119,7 +119,9 @@ For example: here are some known ways that option arguments can be represented:
 
 
 
+### `basic_option_description`
 
+This structure is the fundamental description of how an option or operand should be parsed by `parse_arguments`. A sequence of `option_description` structures are provided to `parse_arguments` and each one is evaluated in-order until a suitable `option_description` is found that can handle the input string. The presence or absence of appropriately set fields determines how the argument string is parsed. A default constructed `option_description` or one with no fields set is ignored by `parse_arguments` completely.
 
 ```C++
 template<typename CharT>
