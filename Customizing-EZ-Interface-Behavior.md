@@ -145,25 +145,24 @@ If using the [Advanced Interface](Advanced-Interface), equivalent to:
 ```C++
 option_description desc;
 
-if(/* val has a description set */) {
-  desc.value_description = [](void) {
-      /* return description set in val */
-    };
+if(!val.description().empty()) {
+  desc.value_description = [=](void) -> string_type {
+    return val.description();
+  };
 }
 
-if(/* val has an implicit value set */) {
+if(val.implicit()) {
   desc.make_implicit_value = [=](const string_type &,
     const variable_map_type &)
   {
-    if(/* val has am callback set */) {
-      /* invoke the callback with the implicit value */
-    }
+    if(val.callback())
+      val.callback()(*(val.implicit()));
 
-    return any(/* the implicit value */);
+    return any(*(val.implicit()));
   };
   desc.implicit_value_description = [=](void) {
     string_type str;
-    convert_value<T>::to_string(str,/* the implicit value */);
+    convert_value<T>::to_string(str,*(val.implicit()));
     return str;
   };
 }
@@ -174,15 +173,16 @@ desc.make_value = [=](const string_type &, std::size_t posn, std::size_t argn,
   try {
     const T &result = convert_value<T>::from_string(in_val);
 
-    if(/* val has am callback set */) {
-      /* invoke the callback with the result */
-    }
+    if(val.callback())
+      val.callback()(result);
 
     return any(result);
   }
   catch (...) {
     std::throw_with_nested(invalid_argument_error{posn,argn});
   }
+
+  return any(); // should never get here, used to avoid compiler warnings
 };
 
 ```
@@ -206,33 +206,34 @@ If using the [Advanced Interface](Advanced-Interface), equivalent to:
 ```C++
 option_description desc;
 
-if(/* val has an implicit value set */) {
+if(val.implicit()) {
   desc.make_value = [=](const string_type &, std::size_t, std::size_t,
   const string_type &, const variable_map_type &)
   {
-    if(/* val has am callback set */) {
-      /* invoke the callback with the implicit value */
-    }
+    if(val.callback())
+      val.callback()(*(val.implicit()));
 
-    return any(/* the implicit value */);
+    return any(*(val.implicit()));
   };
 }
 else {
-desc.make_value = [=](const string_type &, std::size_t posn, std::size_t argn,
-  const string_type &in_val, const variable_map_type &)
-{
-  try {
-    const T &result = convert_value<T>::from_string(in_val);
+  desc.make_value = [=](const string_type &, std::size_t posn,
+    std::size_t argn, const string_type &in_val, const variable_map_type &)
+  {
+    try {
+      const T &result = convert_value<T>::from_string(in_val);
 
-    if(/* val has am callback set */) {
-      /* invoke the callback with the result */
+      if(val.callback())
+        val.callback()(result);
+
+      return any(result);
+    }
+    catch (...) {
+      std::throw_with_nested(invalid_argument_error{posn,argn});
     }
 
-    return any(result);
-  }
-  catch (...) {
-    std::throw_with_nested(invalid_argument_error{posn,argn});
-  }
+    return any(); // should never get here, used to avoid compiler warnings
+  };
 }
 ```
 
@@ -292,18 +293,18 @@ option_description desc;
 
 desc.finalize = [=](const basic_variable_map<CharT> &vm) {
   std::size_t occurrances = vm.count(mapped_key);
-  if(occurrances > /* */cnts._max || occurrances < cnts._min) {
+  if(occurrances > cnts.max_occurrence() || occurrances < cnts.min_occurrence()) {
     throw occurrence_error(mapped_key,cnts._min,cnts._max,
       occurrances);
   }
 
   if(occurrances) {
-    for(auto &exclusive_key : cnts._mutually_exclusive) {
+    for(auto &exclusive_key : cnts.mutually_exclusive()) {
       if(vm.count(exclusive_key) != 0)
         throw mutually_exclusive_error(mapped_key,exclusive_key);
     }
 
-    for(auto &inclusive_key : cnts._mutually_inclusive) {
+    for(auto &inclusive_key : cnts.mutually_inclusive()) {
       if(vm.count(inclusive_key) == 0)
         throw mutually_inclusive_error(mapped_key,inclusive_key);
     }
