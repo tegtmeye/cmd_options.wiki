@@ -27,17 +27,21 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
 
    ```C++
    template<typename T, typename CharT>
-   struct basic_value {
-     typedef T value_type;
+   class basic_value {
+     public:
+       typedef T value_type;
 
-     basic_value(void) = default;
-     basic_value(T *_val);
-     basic_value(const std::function<void(const T &)> &callback);
+       basic_value(void) = default;
+       basic_value(T *_val);
+       basic_value(const std::function<void(const T &)> &callback);
 
-     basic_value<T,CharT> & implicit(const T &val);
+       const std::function<void(const T &)> & callback(void) const;
 
-     //default is 'arg'
-     basic_value<T,CharT> & description(const std::basic_string<CharT> &str);
+       std::shared_ptr<value_type> implicit(void) const;
+       const basic_value<T,CharT> & implicit(const T &val);
+
+       const std::basic_string<CharT> description(void) const;
+       basic_value<T,CharT> & description(const std::basic_string<CharT> &str);
    };
 
    template<typename T>
