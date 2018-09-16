@@ -2,7 +2,7 @@ Both the EZ Interface and the core library provides extensive support for handli
 
 ### Definitions
 
-* Pure Runtime Errors - These are errors as a result of the library receiving an invalid operand, option, or a valid operand or constraints the violates a set of defined constraints to include the presence or absence of option argument. These types of errors generally depend on content generated externally and provided to the library at runtime--for example produced by user input.
+* Pure Runtime Errors - These are errors as a result of the library receiving an invalid operand, option, or a valid operand or constraints the violates a set of defined constraints to include the presence or absence of option arguments. These types of errors generally depend on content generated externally and provided to the library at runtime--for example produced by user input.
 
 * Pure Logic Errors - These are errors that violate specific pre-conditions, post-conditions, or rules defined by the library. These types of errors exist at compilation and represent programmer errors rather than user input errors.
 
@@ -22,7 +22,7 @@ In the purest form of application development, only pure runtime errors generate
 
    1. For errors generated in portions of the library that are associated with internationalization, appropriate exceptions are thrown. The reason that these are handled differently is because language translation is often a runtime function and depending on how the library is used, the error could only manifest itself in certain languages. These exceptions are derived from `std::logic_error` and are intended to allow client applications the choice of not handling the exception and thereby aborting the application or handling the exception and generating the appropriate developer feedback.
 
-All library-specific runtime errors are through a hierarchy derived from std::runtime_error. This exception hierarchy is described below and is intended to be easily localized.
+All library-specific runtime errors are through a hierarchy derived from std::exception. This exception hierarchy is described below and is intended to support localized error message content.
 
 ### Parse errors
 
