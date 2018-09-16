@@ -126,6 +126,79 @@ if(!hidden) {
 
 The `uses_packed_flags` template value is passed directly to the resulting [unpack function](unpacking-functions).
 
+### Setting the Default Operand Key
+
+The EZ Interface uses a convenience function to set the appropriate operand key and the operands position and argument location if applicable. This function is available for use by client libraries. For information on appropriately configuring the position and argument number parameters see the `at_position` and `at_argument` methods in [Defining Operands](Defining-EZ-Interface-Operands#constraints).
+
+```C++
+template<typename CharT>
+inline void set_default_operand_key(const std::basic_string<CharT> &key,
+  int posn, int argn, basic_option_description<CharT> &desc)
+```
+
+The `desc.mapped_key` field is set to an internal function that returns `key` as the mapped key if the parsed operand's position and argument number equal `posn` and `argn` respectively unless `posn` and `argn` are less than zero.
+
+If using the [Advanced Interface](Advanced-Interface), equivalent to:
+
+```C++
+option_description desc;
+
+// posn and argn are integers and the position and argument constraints or -1 for any
+if(posn >= 0 || argn >= 0) {
+  desc.mapped_key = [=](const string_type &, std::size_t _posn,
+    std::size_t _argn, const variable_map_type &)
+  {
+    if((posn<0 || posn == _posn) && (argn<0 || argn == _argn))
+      return std::make_pair(true,key);
+    return std::make_pair(false,std::basic_string<CharT>());
+  };
+}
+else {
+  desc.mapped_key = [=](const string_type &, std::size_t, std::size_t,
+    const variable_map_type &)
+  {
+    return std::make_pair(true,key);
+  };
+}
+```
+
+
+### Value description
+
+All EZ Interface operations that extract a value from the argument or operand string use the `basic_value` type to specify the details of the conversion. Client applications are free to use this type as needed.
+
+```C++
+template<typename T, typename CharT>
+class basic_value {
+  public:
+    typedef T value_type;
+
+    basic_value(void) = default;
+    basic_value(T *_val);
+    basic_value(const std::function<void(const T &)> &callback);
+
+    const std::function<void(const T &)> & callback(void) const;
+
+    std::shared_ptr<value_type> implicit(void) const;
+    const basic_value<T,CharT> & implicit(const T &val);
+
+    const std::basic_string<CharT> description(void) const;
+    basic_value<T,CharT> & description(const std::basic_string<CharT> &str);
+};
+
+template<typename T>
+using value = basic_value<T,char>;
+
+template<typename T>
+using wvalue = basic_value<T,wchar_t>;
+
+template<typename T>
+using value16 = basic_value<T,char16_t>;
+
+template<typename T>
+using value32 = basic_value<T,char32_t>;
+```
+
 ### Setting the Default Option Value
 
 The EZ Interface uses a convenience function to set the appropriate option value conversion functionality if an argument is optional or required. This function is available for use by client libraries. For information on appropriately configuring the `value` parameter see, see [Defining Options](Defining-EZ-Interface-Options#value).
@@ -237,41 +310,62 @@ else {
 }
 ```
 
-### Setting the Default Operand Key
 
-The EZ Interface uses a convenience function to set the appropriate operand key and the operands position and argument location if applicable. This function is available for use by client libraries. For information on appropriately configuring the position and argument number parameters see the `at_position` and `at_argument` methods in [Defining Operands](Defining-EZ-Interface-Operands#constraints).
+### Constraints description
+
+All EZ Interface operations involving constraints use the `basic_constraint` type. Client applications are free to use this type as needed.
 
 ```C++
 template<typename CharT>
-inline void set_default_operand_key(const std::basic_string<CharT> &key,
-  int posn, int argn, basic_option_description<CharT> &desc)
+class basic_constraint {
+  public:
+    typedef std::basic_string<CharT> string_type;
+
+    int at_position(void) const;
+
+    /*
+     Negative indicates no constraint
+    */
+    basic_constraint<CharT> & at_position(int n);
+
+    int at_argument(void) const;
+
+    /*
+     Negative indicates no constraint
+    */
+    basic_constraint<CharT> & at_argument(int n);
+
+    std::size_t min_occurrence(void) const;
+
+    std::size_t max_occurrence(void) const;
+
+    /*
+     Constrain the number of occurrences to exactly \c n
+    */
+    basic_constraint<CharT> & occurrences(std::size_t n);
+
+    /*
+     Constrain the number of occurrences to between \c n and \c m
+
+     assert \c must be smaller than \m
+    */
+    basic_constraint<CharT> & occurrences(std::size_t n, std::size_t m);
+
+    const std::vector<string_type> & mutually_exclusive(void) const;
+
+    basic_constraint<CharT> &
+    mutually_exclusive(const std::vector<string_type> &mapped_key_vec);
+
+    const std::vector<string_type> & mutually_inclusive(void) const;
+
+    basic_constraint<CharT> &
+    mutually_inclusive(const std::vector<string_type> &mapped_key_vec);
+};
+
+typedef basic_constraint<char> constrain;
+typedef basic_constraint<wchar_t> wconstrain;
 ```
 
-The `desc.mapped_key` field is set to an internal function that returns `key` as the mapped key if the parsed operand's position and argument number equal `posn` and `argn` respectively unless `posn` and `argn` are less than zero.
-
-If using the [Advanced Interface](Advanced-Interface), equivalent to:
-
-```C++
-option_description desc;
-
-// posn and argn are integers and the position and argument constraints or -1 for any
-if(posn >= 0 || argn >= 0) {
-  desc.mapped_key = [=](const string_type &, std::size_t _posn,
-    std::size_t _argn, const variable_map_type &)
-  {
-    if((posn<0 || posn == _posn) && (argn<0 || argn == _argn))
-      return std::make_pair(true,key);
-    return std::make_pair(false,std::basic_string<CharT>());
-  };
-}
-else {
-  desc.mapped_key = [=](const string_type &, std::size_t, std::size_t,
-    const variable_map_type &)
-  {
-    return std::make_pair(true,key);
-  };
-}
-```
 
 ### Setting the Default Constraints
 
