@@ -189,7 +189,9 @@ The elements represent the following.
 ### `unpack_option`
 
 
-Unpack the raw option pack and return an object of `basic_option_pack`. If `unpack_option` is not provided, then this description is assumed to describe an operand argument.
+Unpack the raw option pack and return an object of `basic_option_pack`.
+If `unpack_option` is not provided, then this description is assumed to
+describe an operand argument.
 
 Signature:
 
@@ -200,9 +202,25 @@ option_pack unpack_fn(const string_type &option);
 The `option` argument is raw argument string received by `parse_arguments`.
 
 
-If the option cannot be unpacked by this description, then return false in the `did_unpack` field (or an empty option_pack). See [`basic_option_pack`](#basic_option_pack) for information on the return type.
+If the option cannot be unpacked by this description, then return false
+in the `did_unpack` field (or an empty option_pack). See
+[`basic_option_pack`](#basic_option_pack) for information on the return
+type.
 
-This function is intended to essentially parse the option into its constitute properties. Its important to understand that the function set in this field should unpack or determine if the argument has a valid syntax for this option, not validate its semantic value. That is to say, this function should not determine if the _value_ of the option is valid. For example whether `--foo` is a valid option for this application, but rather whether or not `--foo` is a valid option syntax and can be decomposed into an option, packed options, and a value if so specified. The reason for an intermediate return value here is a byproduct of the many different ways that an option argument can be packed together. Having a single function that unpacks an option without actually determining if the option has a valid value for the current application removes the complexities of determining syntax validity from the code that determines its value validity.
+This function is intended to essentially parse the option into its
+constitute properties. Its important to understand that the function set
+in this field should unpack or determine if the argument has a valid
+syntax for this option, not validate its semantic value. That is to say,
+this function should not determine if the _value_ of the option is
+valid. For example whether `--foo` is a valid option for this
+application, but rather whether or not `--foo` is a valid option syntax
+and can be decomposed into an option, packed options, and a value if so
+specified. The reason for an intermediate return value here is a
+byproduct of the many different ways that an option argument can be
+packed together. Having a single function that unpacks an option without
+actually determining if the option has a valid value for the current
+application removes the complexities of determining syntax validity from
+the code that determines its value validity.
 
 Beyond determining the validity of the option syntax, this function can also be used to inject hidden options that can be useful. For example, if `--foo` is given implies `--bar`, even if `--bar` was not provided, then the unpacked
 option for `foo` can return `bar` in the `packed_arguments` field.
@@ -219,7 +237,18 @@ that has `unpack_option` set and where `mapped_key` throws an `unknown_option_er
 
 ### `mapped_key`
 
-If this description can handle the given argument, return true and the key that will be used in the variable map to represent this option or operand depending on the presence or absence of `unpack_option`. That is, this `option_description` should process the _semantic value_ of the given raw key. If it does not, then return `false` as the first value. For example, suppose this option description handles `--foo` options and the string `--foo` was parsed. The `unpack_GNU` unpack function would return `foo` as the raw string. If you would like to access this option in the `variable_map` using the key `my_foo_key`, return `{true,"my_foo_key"}`. Likewise, if the string `--bar` was parsed and this `option_description` only handles `--foo` options, then return `{false,{}}`.
+If this description can handle the given argument, return true and the
+key that will be used in the variable map to represent this option or
+operand depending on the presence or absence of `unpack_option`. That
+is, this `option_description` should process the _semantic value_ of the
+given raw key. If it does not, then return `false` as the first value.
+For example, suppose this option description handles `--foo` options and
+the string `--foo` was parsed. The `unpack_GNU` unpack function would
+return `foo` as the raw string. If you would like to access this option
+in the `variable_map` using the key `my_foo_key`, return
+`{true,"my_foo_key"}`. Likewise, if the string `--bar` was parsed and
+this `option_description` only handles `--foo` options, then return
+`{false,{}}`.
 
 Signature:
 
@@ -277,7 +306,9 @@ In the [EZ Interface](EZ-Interface), the [default formatter](EZ-Interface-Help-F
 
 ### `extended_description`
 
-Return the human-readable extended description for this option. The value is not used for options parsing but intended to be used with [help formatting](EZ-Interface-Help-Formatting).
+Return the human-readable extended description for this option. The
+value is not used for options parsing but intended to be used with [help
+formatting](EZ-Interface-Help-Formatting).
 
 Signature:
 
@@ -289,7 +320,9 @@ string_type extended_description_fn(void)
 
 This can be any meaningful string based on the need.
 
-In the [EZ Interface](EZ-Interface), the [default formatter](EZ-Interface-Help-Formatting.md#default-formatter) provides simple substitution and wrapping of this result string.
+In the [EZ Interface](EZ-Interface), the [default
+formatter](EZ-Interface-Help-Formatting.md#default-formatter) provides
+simple substitution and wrapping of this result string.
 
 
 ### `make_value`
@@ -396,6 +429,7 @@ provided, then `make_implicit_value` is called and the result is stored
 in the `variable_map`. Likewise, if the `--bar` option does not permit
 arguments, do not set `make_implicit_value`.
 
+Signature:
 
 ```C++
   any make_implicit_value(const string_type &mapped_key,
