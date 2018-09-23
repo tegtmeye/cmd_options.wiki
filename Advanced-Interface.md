@@ -1,11 +1,11 @@
-The Advance Interface is simply two structures that are configured according to the desired behavior. One is the returned value from an option unpack function and the other is the option (or operand) description itself. Depending on whether the field is set or not and what the field returns determines the parse behavior. Client applications can configure the fields as desired so long as the pre- and post-conditions are maintained.
+The Advance Interface is simply two structures that are configured appropriately to achieve the desired behavior. One structure is the returned value from an option unpack function and the other is the option (or operand) description itself. The final parse behavior simply depends on which hand how the fields are set. Client applications can configure the fields as desired so long as the pre- and post-conditions are maintained.
 
 
-### `basic_option_pack`
+## `basic_option_pack`
 
-Structure describing an unpacked argument. Its important to understand that this structure is intended to represent an unpacked argument, not its semantic value. That is to say, the function that returns an object of this type should not determine if the _value_ of the option is valid, for example whether `--foo` is a valid option for this application, but rather whether or not `--foo` is a valid option syntax and can be decomposed into an option, packed options, and a value if so specified. The reason for an intermediate return value here is a byproduct of the many different ways that an option argument can be packed together. Having a single function that unpacks an option without actually determining if the option has a valid value for the current application removes the complexities of determining syntax validity from the code that determines its value validity.
+Structure describing an unpacked argument returned from an [unpack function](#unpack_option). Its important to understand that this structure is intended to represent a the result of unpacking an argument, not the argument's semantic value. That is to say, the function that returns an object of this type should not determine if the _value_ of the option is valid, for example whether `--foo` is a valid option for this application, but rather whether or not the character sequence `--foo` is valid option syntax and can be decomposed into an option, packed options, and a value if so specified. The reason for an intermediate return value here is a byproduct of the many different ways that an option argument can be packed together. Having a single function that unpacks an option without actually determining if the option has a valid value for the current application removes the complexities of determining syntax validity from the code that determines its value validity.
 
-The `basic_option_pack` is defined as follows:
+The `basic_option_pack` type is defined as follows:
 
 ```C++
 template<typename CharT>
@@ -27,19 +27,31 @@ typedef basic_option_pack<char16_t> option_pack16;
 typedef basic_option_pack<char32_t> option_pack32;
 ```
 
-The elements represent:
+The elements represent the following
 
-- `did_unpack` A boolean value indicating that the structure contains the result of unpacking the given argument into its constitute properties. Reasons that this value would be set to false include an `option_description` that does not use the set option syntax. For example, if an `option_description` has the `unpack_GNU` unpacking function set for a `--foo` option but the `-fno-bar` string was parsed.
+### `did_unpack`
 
-- `value_provided` A boolean value indicating that the option string contained a packed value. This is necessary because it is possible to explicitly provide an empty value. Examples of packed values include GNU long option syntax such as `--foo=bar`. Do not set `value_provided` to true if the option expects a later argument--only if it is provided as part of the given string.
+A boolean value indicating that the structure contains the result of unpacking the given argument into its constitute properties. Reasons that this value would be set to false include an `option_description` that does not use this option syntax. For example, if an `option_description` has the `unpack_GNU` unpacking function set for a `--foo` option but the `-fno-bar` string was parsed.
 
-- `prefix` A string specifying the option prefix, ie '-' or '--' [deprecated]
+### `value_provided`
 
-- `raw_key` A string containing the raw key parsed in the option. This is not the same as the mapped key stored in the `variable_map`. Determining that is handled by `option_description.mapped_key`. For example, if the `unpack_GNU` unpacking function is set and `--foo` is provided, the `raw_key` is `foo`. 
+A boolean value indicating that the option string contained a packed value. This is necessary because it is possible to explicitly provide an empty value. Examples of packed values include GNU long option syntax such as `--foo=bar`. Do not set `value_provided` to true if the option expects a later argument--only if it is provided as part of the given string.
 
-- `packed_arguments` A vector of strings containing any remaining packed arguments if present. If the arguments require a prefix, they must be prepended to each argument otherwise it will be considered an operand argument. For example, if you wish to allow `-abcd` to be equivalent to `-a -b --cat=dog -d`, then the raw key is `a` and the packed options are: `{"-b","--cat=dog","-d"}`. An appropriate unpack method could add packed arguments for other reasons. For example, if `-b` always implies a hidden (deprecated)`--bar_old`, then `raw_key` is `b` and include `--bar_old` in the packed arguments;
+### `prefix`
 
-- `value` A string containing the value if present. For example, if the `unpack_GNU` unpacking function is set and `--foo=bar` is provided, the `value` is `bar`.
+A string specifying the option prefix, ie '-' or '--' [deprecated]
+
+### `raw_key`
+
+A string containing the raw option key parsed in the option. This is not the same as the mapped key stored in the `variable_map`. Determining that is handled by `option_description.mapped_key`. For example, if the `unpack_GNU` unpacking function is set and `--foo` is provided, the `raw_key` is `foo`.
+
+### `packed_arguments`
+
+A vector of strings containing any remaining packed arguments if present. If the arguments require a prefix, they must be prepended to each argument otherwise it will be considered an operand argument. For example, if you wish to allow `-abcd` to be equivalent to `-a -b --cat=dog -d`, then the raw key is `a` and the packed options are: `{"-b","--cat=dog","-d"}`. An appropriate unpack method could add packed arguments for other reasons. For example, if `-b` always implies a hidden (deprecated)`--bar_old`, then `raw_key` is `b` and include `--bar_old` in the packed arguments;
+
+### `value`
+
+A string containing the value if present. For example, if the `unpack_GNU` unpacking function is set and `--foo=bar` is provided, the `value` is `bar`.
 
 
 For example: here are some known ways that option arguments can be represented:
@@ -119,9 +131,11 @@ For example: here are some known ways that option arguments can be represented:
 
 
 
-### `basic_option_description`
+## `basic_option_description`
 
 This structure is the fundamental description of how an option or operand should be parsed by `parse_arguments`. A sequence of `option_description` structures are provided to `parse_arguments` and each one is evaluated in-order until a suitable `option_description` is found that can handle the input string. The presence or absence of appropriately set fields determines how the argument string is parsed. A default constructed `option_description` or one with no fields set is ignored by `parse_arguments` completely.
+
+The `basic_option_description` type is defined as follows:
 
 ```C++
 template<typename CharT>
@@ -131,212 +145,28 @@ struct basic_option_description {
   typedef basic_variable_map<CharT> variable_map_type;
   typedef basic_option_pack<CharT>  option_pack;
 
-  /*
-    Unpack the raw option pack. If \c unpack_option is not provided,
-    then this description is assumed to describe an operand argument.
-
-    If the option cannot be unpacked by this description, then return
-    false in the \c did_unpack field (or an empty option_pack).
-
-    This function is intended to essentially parse the option
-    into its constitute properties but it can also be used to inject
-    hidden options that can be useful. For example, if --foo is given
-    implies --bar, even if --bar was not provided, then the unpacked
-    option for "foo" can return "bar" in the \c packed_arguments field.
-
-    A note on operand values... If the options group _only_ contains
-    operands--or descriptions that do not have the \c unpack_option
-    set--then any argument is considered a operand---even if looks
-    like an option. For example, if there are no option_descriptions
-    with \c unpack_option set, then '--foo', which looks like a option
-    flag, is considered a operand. This may not be what was intended.
-    Reasonable machinery in this case is to include a 'dummy' option
-    that has \c unpack_option set and where \c mapped_key throws a \c
-    unknown_option_error indicating the unknown option.
-  */
   std::function<option_pack(const string_type &option)> unpack_option;
 
-  /*
-    If this description can handle the given argument, return true
-    and the key that will be used in the variable map to represent this
-    option or operand depending on the presence or absence of
-    \c unpack_option.
-
-    If unpack_option is set and can successfully unpack the argument,
-    then the argument is an option and \c mapped_key should return the
-    mapped key for the given raw key (without any prefix) as provided by
-    the \c option_pack.
-
-    If unpack_option is not set, then the argument is an operand and
-    mapped_key should return the appropriate mapped key for the default
-    raw key \c default_operand_key (or simply return \c default_operand_key).
-
-    If \c mapped_key is not set then this description will be marked to
-    handle the argument and \c raw_key will be used for the key in the
-    variable map. This means that this description will match all
-    options is \c unpack_option is set (ie accept all unknown options
-    able to be unpacked by \c unpack_option) and will match all operands
-    if \c unpack_option is not set (ie accept an indefinite list of
-    operands).
-
-    Regardless of whether or not the argument is an option or an
-    operand, the implementation of \c mapped_key can selectively choose
-    to handle or not to handle the argument based on the option's or
-    operand's position in the argument list. \c posn is the ith option
-    or operand in the argument list and \c argn is the current argument
-    number. A common use case is for some utility:
-
-      foo infile outfile
-
-    Where \c infile is always first and \outfile is always second.
-  */
   std::function<std::pair<bool,string_type>(
     const string_type &raw_key, std::size_t posn, std::size_t argn,
     const variable_map_type &vm)> mapped_key;
 
-  /*
-    Return the human-readable description for this option. This does not
-    necessarily need to be the result provided in \c mapped_key
-    (although it often does). The value is not used for options parsing
-    but typically used in the help message. For example, supposed this
-    option is given by --foo, return "--foo". This value can be any
-    meaningful string based on the need. For example, suppose for some
-    nonstandard syntax the key --foo1bar --foo2bar is possible, a
-    reasonable response from this function could be: "foo[integer]bar".
-    Another example is in the case of long and short options. Typically
-    the short option is hidden and the long option is fully specified
-    with a description containing the associated short option. That is:
-    --foo, -f.
-
-    If \c key_description is not set, then the option is considered to
-    be hidden.
-  */
   std::function<string_type(void)> key_description;
 
-  /*
-    Return a human-readable concise description of this option's
-    functionality.
-  */
   std::function<string_type(void)> extended_description;
-
-  /*
-    Operand option case:
-      -- interpret the option value (make_value is set)
-      -- use default constructed value (make_value is not set)
-
-    If set, return the value of the argument as a any as
-    determined by the contents of the second parameter. If not set, the
-    option explicitly forbids option values. I.e. --foo=bar or --foo bar
-    will return an error unless the 'bar' is a valid operand in the
-    later case.
-
-    The function's first parameter is the string given as the option's
-    mapped_key exactly as provided by the \c map_long_key and/or \c
-    map_short_key function. This can be useful for checking the state of
-    the vm and throwing an error if too many instances of a certain
-    option has been given or if certain combinations of options are
-    mutually-exclusive or inclusive.
-
-    If the argument was an operand, then the first parameter is the
-    result of \c implicit_key if set or a default-constructed
-    string_type if not set.
-
-    The function's second parameter is the string given as the options
-    value. It is possible for this value to be empty in the case where
-    the given option is explicitly set to be empty. For example, the
-    value of --foo "" is explicitly given (not missing) to be the empty
-    string. The \c make_value function must be prepared to handle this
-    case. This does not happen in the case of compound arguments. For
-    example, the values in  -f"" and --foo="" are considered missing.
-
-    The provided variable map may be used to selectively set the value
-    based on the current state of the argument parsing or examine the
-    current contents of the map to ensure validity before returning the
-    value. For example, if only a certain number of options with the
-    same key are valid or if certain combinations of options are
-    mutually-exclusive.
-
-    Throw an appropriate exception for invalid values
-    (co::invalid_argument_error with the appropriate nested exception is
-    preferred). It is important to understand that exceptions should
-    only be thrown for cases where the option is valid but the value of
-    the option is not. That is, it shouldn't be used to handle mutual
-    exclusivity or other cases where the option itself is improper. A
-    good example of where to throw an exception would be an option
-    '--foo' with a numeric argument. For example '--foo 5'. Suppose that
-    you would also like to support the ability to spell out the number:
-    '--foo five'. The 'make_value' function needs to parse the string
-    'five' and return the integer '5' in a co::any. If the given string
-    doesn't correspond to a number, '--foo bar' that is, 'bar' is not a
-    number, then it is reasonable for make_value to throw an
-    'co::invalid_argument_error' exception.
-  */
 
   std::function<
     any(const string_type &mapped_key, std::size_t posn, std::size_t argn,
       const string_type &value, const variable_map_type &vm)> make_value;
 
-  /*
-    Return the human-readable description for this option's value. This
-    description is not used for parsing but rather automatic help
-    messages. For example, suppose the option --foo expects an integer
-    argument type. A reasonable return value would be 'integer'.
-  */
   std::function<string_type(void)> value_description;
 
-  /*
-    Non-operand option cases:
-      -- strictly do not provide a value (no make_value)
-        -- option has an implicit, possibly empty, value (uses
-          make_implicit_value)
-        -- no implicit value, use default constructed
-
-      -- provided value is optional (make_value exists)
-        -- if given, option uses provided value (calls make_value)
-        -- if missing, use an implicit, possibly empty, value
-            (uses make_implicit_value)
-        -- no implicit value, use default constructed
-
-      -- providing a value is mandatory (make_value exists, no
-         make_implicit_value)
-        -- use the one provided (calls make_value)
-
-    If set, return the implicit value of the option as a any
-    object. This value is used whenever the option either explicitly
-    forbids a value or it is optional and one is not provided. If not
-    set, the value defaults to \c string_type().
-
-    The function's first parameter is the string given as the option's
-    key exactly as provided to the option without the long- or
-    short_option_flag prefix. This is useful to deal with nonstandard
-    syntaxes. For example, given -frtti vs -fno-rtti, the
-    variable_map_type key could be 'rtti' with a boolean value. The
-    option forbids values so the mapped value must be determined by the
-    key (specifically the presence or absence of the 'no' prefix.
-  */
   std::function<any(const string_type &key, const variable_map_type &vm)>
     make_implicit_value;
 
-  /*
-    Return the human-readable description for this option's implicit
-    value. This description is not used for parsing but rather automatic
-    help messages. For example, suppose the option --foo has an implicit
-    value of '5' if another value was not provided. A reasonable return
-    value from this function would be "5".
-  */
   std::function<string_type(void)> implicit_value_description;
 
-  /*
-    If set, this function is called for each option_description by the
-    parse_* functions after all options are parsed. A typical use of
-    this function is to inspect the state of the variable_map_type
-    argument for option-specific inconsistencies or illegal
-    combinations. For example, if a minimum number of options are
-    expected, the variable_map_type can be queried to see if it has been
-    satisfied and throw an error if not.
-  */
   std::function<void(const variable_map_type &vm)> finalize;
-
 };
 
 typedef basic_option_description<char> option_description;
@@ -353,3 +183,276 @@ typedef std::vector<basic_option_description<char16_t> > options_group16;
 typedef std::vector<basic_option_description<char32_t> > options_group32;
 
 ```
+
+The elements represent the following.
+
+### `unpack_option`
+
+
+Unpack the raw option pack and return an object of `basic_option_pack`. If `unpack_option` is not provided, then this description is assumed to describe an operand argument.
+
+Signature:
+
+```C++
+option_pack unpack_fn(const string_type &option);
+```
+
+The `option` argument is raw argument string received by `parse_arguments`.
+
+
+If the option cannot be unpacked by this description, then return false in the `did_unpack` field (or an empty option_pack). See [`basic_option_pack`](#basic_option_pack) for information on the return type.
+
+This function is intended to essentially parse the option into its constitute properties. Its important to understand that the function set in this field should unpack or determine if the argument has a valid syntax for this option, not validate its semantic value. That is to say, this function should not determine if the _value_ of the option is valid. For example whether `--foo` is a valid option for this application, but rather whether or not `--foo` is a valid option syntax and can be decomposed into an option, packed options, and a value if so specified. The reason for an intermediate return value here is a byproduct of the many different ways that an option argument can be packed together. Having a single function that unpacks an option without actually determining if the option has a valid value for the current application removes the complexities of determining syntax validity from the code that determines its value validity.
+
+Beyond determining the validity of the option syntax, this function can also be used to inject hidden options that can be useful. For example, if `--foo` is given implies `--bar`, even if `--bar` was not provided, then the unpacked
+option for `foo` can return `bar` in the `packed_arguments` field.
+
+A note on operand values... If the options group _only_ contains
+operands--or descriptions that do not have the `unpack_option`
+set--then every argument is considered an operand---even if looks
+like an option. For example, if there are no `option_descriptions`
+with `unpack_option` set, then `--foo`, which looks like a option
+flag, is considered a operand. This may not be what was intended.
+Reasonable machinery in this case is to include a 'dummy' option
+that has `unpack_option` set and where `mapped_key` throws an `unknown_option_error` indicating the unknown option. The EZ Interface includes such an 'dummy' [option](Defining-EZ-Interface-Operands#Dummy-Options).
+
+
+### `mapped_key`
+
+If this description can handle the given argument, return true and the key that will be used in the variable map to represent this option or operand depending on the presence or absence of `unpack_option`. That is, this `option_description` should process the _semantic value_ of the given raw key. If it does not, then return `false` as the first value. For example, suppose this option description handles `--foo` options and the string `--foo` was parsed. The `unpack_GNU` unpack function would return `foo` as the raw string. If you would like to access this option in the `variable_map` using the key `my_foo_key`, return `{true,"my_foo_key"}`. Likewise, if the string `--bar` was parsed and this `option_description` only handles `--foo` options, then return `{false,{}}`.
+
+Signature:
+
+```C++
+std::pair<bool,string_type>
+mapped_key_fn(const string_type &raw_key, std::size_t posn, std::size_t argn,
+const variable_map_type &vm);
+```
+
+- The `raw_key` argument is the `option_pack.raw_key` string returned by [`unpack_option`](#unpack_option).
+
+- The `posn` argument is the nth option or operand parsed so far by `parse_arguments`.
+
+- The `argn` argument is the nth argument parsed so far by `parse_arguments`.
+
+- The `vm` argument is the current state of the `variable_map` based on the previous n-1 arguments parsed so far by `parse_arguments`.
+
+- The return value is a pair where `first` indicates whether or not this `option_description` can accept this argument. The `second` field is a string representing the key to be used in the `variable_map`.
+
+
+If `unpack_option` is set and can successfully unpack the argument, then the argument is an option otherwise the argument is considered an operand. See [`unpack_option`](#unpack_option).
+
+Regardless of whether or not the argument is an option or an
+operand, the implementation of `mapped_key_fn` can selectively choose
+to handle or not to handle the argument. For example, if this `option_description` represents the `--foo` option, it should return `true` if the argument's `raw_key` equals `foo` and return false for everything else. It can additionally discriminate based on the option's or operand's position in the argument list. A common use case is for some utility:
+
+```sh
+> foo infile outfile
+```
+
+Where `infile` is always first and `outfile` is always second.
+
+
+### `key_description`
+
+Return the human-readable description for this option. The value is not used for options parsing but intended to be used with [help formatting](EZ-Interface-Help-Formatting).
+
+Signature:
+
+```C++
+string_type key_description_fn(void)
+```
+
+* The return value is an appropriately formatted string
+
+This does not necessarily need to be the result provided in `mapped_key` but can be any meaningful string based on the need. For example, suppose for some
+nonstandard syntax the key `--foo1bar --foo2bar` is possible, a
+reasonable response from this function could be: `foo[integer]bar`. Another example is in the case of long and short options. Typically
+the short option is hidden and the long option is fully specified
+with a description containing the associated short option. That is:
+`--foo, -f`.
+
+In the [EZ Interface](EZ-Interface), the [default formatter](EZ-Interface-Help-Formatting.md#default-formatter) considers the description hidden if the `key_description` field is not set. Likewise, [`set_default_option_spec`](Customizing-EZ-Interface-Behavior.md#setting-the-default-option-spec) sets a function that returns a string with identifiers that participate in substitution of values handled by the [default formatter](EZ-Interface-Help-Formatting.md#default-formatter) namely `%?V{ <%V%?I{=%I}{}>}{}`.
+
+
+### `extended_description`
+
+Return the human-readable extended description for this option. The value is not used for options parsing but intended to be used with [help formatting](EZ-Interface-Help-Formatting).
+
+Signature:
+
+```C++
+string_type extended_description_fn(void)
+```
+
+* The return value is an appropriately formatted string
+
+This can be any meaningful string based on the need.
+
+In the [EZ Interface](EZ-Interface), the [default formatter](EZ-Interface-Help-Formatting.md#default-formatter) provides simple substitution and wrapping of this result string.
+
+
+### `make_value`
+
+If set return the semantic value of the argument as an `any` object as
+determined by the contents of the other parameter.
+
+If the description represents an option, then the parser requires an
+argument string either through a [packed option string](#basic_option_pack)
+or through an argument to be parsed next. If not set, the parser interprets the
+option as explicitly forbiding option values. I.e. `--foo=bar` or `--foo bar`
+will return an error unless the `bar` is a valid operand in the later case.
+
+If set and the description is an operand, then convert the operand to a semantic value. If not set, then the parser will store a default-constructed `any` object in the `variable_map`.
+
+Signature
+
+```C++
+any make_value_fn(const string_type &mapped_key, std::size_t posn,
+  std::size_t argn, const string_type &value, const variable_map_type &vm);
+```
+
+- The `mapped_key` argument is the value returned by
+[`option_pack.mapped_key`](#mapped_key_fn). This can be useful for
+checking the state of the `variable_map` and throwing an errors or if
+the semantic value depends on the current state of the `variable_map`.
+
+- The `posn` argument is the nth option or operand parsed so far by `parse_arguments`.
+
+- The `argn` argument is the nth argument parsed so far by `parse_arguments`.
+
+- The `value` argument is the raw argument string provided either by the packed value or the subsequent parsed argument. This function should interpret this value and return the semantic meaning in an `any` object. N.B., it is possible this string may be empty as it is possible to explicitly provide an empty string argument.
+
+- The `vm` argument is the current state of the `variable_map` based on the previous n-1 arguments parsed so far by `parse_arguments`.
+
+- The return value is an `any` object representing the interpreted value of `value` to be stored in the `variable_map` under the key `mapped_key`.
+
+If conversion of the `value` string to an `any` obejct fails, thow the appropriate exception indicating the failure. It an application-specific exception is desired, it is suggested that `invalid_argument_error` be thrown with a nested application-specific exception but it is not required. ie
+
+```C++
+any my_make_value_fn(const string_type &mapped_key, std::size_t posn,
+  std::size_t argn, const string_type &value, const variable_map_type &vm)
+{
+  try {
+    // try to convert val
+
+    return any(result);
+  }
+  catch (...) {
+    std::throw_with_nested(invalid_argument_error{posn,argn});
+  }
+}
+```
+
+Likewise, although there are no restrictions on what the `make_value` function performs, it is recommended that exceptions should
+only be thrown for cases where the option is valid but the value of
+the option is not. That is, it shouldn't be used to handle mutual
+exclusivity or other cases where the option itself is improper. A
+good example of where to throw an exception would be an option
+`--foo` with a numeric argument. For example `--foo 5`. Suppose that
+you would also like to support the ability to spell out the number:
+`--foo five`. The `make_value` function needs to parse the string
+`five` and return the integer `5` in a `any` object. If the given string
+doesn't correspond to a number, for example `--foo bar` as `bar` is not a
+number, then it is reasonable for `make_value` to throw an
+`co::invalid_argument_error` exception.
+
+
+### `value_description`
+
+Return the human-readable description for this option's value. The value
+is not used for options parsing but intended to be used with [help
+formatting](EZ-Interface-Help-Formatting). For example, suppose the
+option `--foo` expects an integer argument type. A reasonable return
+value could be `integer`.
+
+Signature:
+
+```C++
+string_type value_description_fn(void)
+```
+
+* The return value is an appropriately formatted string
+
+This can be any meaningful string based on the need.
+
+In the [EZ Interface](EZ-Interface), the [default
+formatter](EZ-Interface-Help-Formatting.md#default-formatter) provides
+simple substitution and wrapping of this result string.
+
+
+### `make_implicit_value`
+
+If set return the implicit semantic value as an `any` object for the
+given `mapped_key` to be stored in the given `variable_map`. When
+parsing, setting the `make_implicit_value` field indicates that an
+option-argument is optional. If it is not set, the an option argument is
+explicitly forbidden.
+
+For example suppose the `--foo` option accepts optional arguments. If
+`--foo arg` was given, the `arg` argument is converted to its semantic
+value using [`make_value`](#make_value). If an argument was not
+provided, then `make_implicit_value` is called and the result is stored
+in the `variable_map`. Likewise, if the `--bar` option does not permit
+arguments, do not set `make_implicit_value`.
+
+
+```C++
+  any make_implicit_value(const string_type &mapped_key,
+    const variable_map_type &vm);
+```
+
+- The `mapped_key` argument is the value returned by
+[`option_pack.mapped_key`](#mapped_key_fn). This can be useful for
+checking the state of the `variable_map` and throwing an errors or if
+the semantic value depends on the current state of the `variable_map`.
+
+- The `vm` argument is the current state of the `variable_map` based on
+the previous n-1 arguments parsed so far by `parse_arguments`.
+
+- The return value is an `any` object representing the desired implicit
+valueto be stored in the `variable_map` under the key `mapped_key`.
+
+
+### `implicit_value_description`
+
+Return the human-readable description for this option's implicit value.
+The value is not used for options parsing but intended to be used with
+[help formatting](EZ-Interface-Help-Formatting). For example, suppose
+the option `--foo` has a default value of `5`. A reasonable return value
+could be `5`.
+
+Signature:
+
+```C++
+string_type value_description_fn(void)
+```
+
+* The return value is an appropriately formatted string
+
+This can be any meaningful string based on the need.
+
+In the [EZ Interface](EZ-Interface), the [default
+formatter](EZ-Interface-Help-Formatting.md#default-formatter) provides
+simple substitution and wrapping of this result string.
+
+
+
+###  `finalize`
+
+If set, this function is called for each option_description by the
+[`parse_arguments`](Parsing-Arguments) function after all options are
+parsed. This function is ignored by
+[`parse_incremental_arguments`](Parsing-Arguments). A typical use of
+this function is to inspect the state of the `variable_map` argument for
+option-specific inconsistencies or illegal combinations. For example, if
+a minimum number of options are expected, the variable_map_type can be
+queried to see if it has been satisfied and throw an error if not. There
+is no restriction on what this function can or cannot do.
+
+Signature:
+
+```C++
+  void finalize_fn(const variable_map_type &vm);
+```
+

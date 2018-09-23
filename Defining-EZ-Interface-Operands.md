@@ -195,4 +195,37 @@ If provided, an instance of `co::constrain` that evaluates the resulting `co::va
    vm = co::parse_arguments(grp,...); // OK
    ```
 
+## Dummy Options
+
+If the options group given to `parse_arguments` _only_ contains operands, then every argument is considered an operand---even if looks like an option. For example, if there are no `option_descriptions` with `unpack_option` set, then `--foo`, which looks like a option flag, is considered a operand. Although this behavior is technically correct, this may not be desired as the resulting error can be confusing to the user. The EZ Interface includes a 'dummy option' designed to simply pose as an option and always fail to unpack the argument. If this dummy argument is included in the `options_group` as the last element, then arguments that look like operands will result in an `unknown_option_error` rather than failed operand.
+
+```C++
+template<typename CharT>
+inline basic_option_description<CharT> make_options_error(void);
+```
+
+For example:
+
+```C++
+vo::options_group grp{
+  co::make_operand("my_key1",value<std::string>())
+};
+
+// given '--foo' results in the 'my_key1' operand
+// having the value '--foo'
+vm = co::parse_arguments(grp,...);
+```
+
+Whereas
+
+```C++
+vo::options_group grp{
+  co::make_operand("my_key1",value<std::string>()),
+  co::make_options_error()
+};
+
+// given '--foo' results in unknown_option_error
+vm = co::parse_arguments(grp,...);
+```
+
 [Previous: Defining options](Defining-EZ-Interface-Options) | [Next: Custom Type Support](EZ-Interface-Custom-Type-Support)
