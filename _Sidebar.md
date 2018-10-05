@@ -10,6 +10,7 @@
    1. [Customizing Behavior](Customizing-EZ-Interface-Behavior)
 1. [Advanced Interface](Advanced-Interface)
    1. [Customizing Option Syntax](Customizing-Option-Syntax)
+      1. [-f[no]-opt flags](f_flag.h)
    1. [Value Conversion](Value-Conversion)
 1. [Parsing Arguments](Parsing-Arguments)
 1. [Unicode Support](Unicode-Support)
