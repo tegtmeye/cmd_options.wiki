@@ -10,7 +10,7 @@ A character string of the form: `long_opt,short_opt,mapped_key`. Meaning, accept
 
    ```C++
    co::options_group grp{
-     desc = co::make_option("foo,f,foo-key",...)
+     co::make_option("foo,f,foo-key",...)
    }
    ```
 
