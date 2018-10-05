@@ -29,4 +29,4 @@ In **cmd_options**, a custom `key_description` can be provided that will be used
 Custom option syntax is provided in the "cmd_options" subdirectory.
 
 
-1. [-f[no]-opt style syntax](f_flag_h)
+1. [-f[no]-opt style syntax](f_flag.h)
