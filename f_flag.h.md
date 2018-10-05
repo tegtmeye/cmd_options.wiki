@@ -10,6 +10,10 @@ A hidden version, or one that gets ignored by the EZ Interface formatter, is als
 
 `make_hidden_f_flag<value_type>(opt_spec,[constraints]);`
 
+## value_type
+
+The `value_type` template argument sets the underlying value type stored in the `variable_map`. Setting or disabling this flag results in unpacked string value of a '1' or a '0' and therefore the provided `value_type` must be convertible from one of these string values. Built in support in any of the fundamental numeric types, characters, and strings. See [custom type support](EZ-Interface-Custom-Type-Support) for more information on how to convert values to user-defined types.
+
 ## opt_spec
 
 A character string of the form: `long_opt,mapped_key`. Meaning, accept `--long_opt` and access it in the resulting `co::variable_map` by `mapped_key`. The `long_opt` specifier can be a sequence of any length.
@@ -43,3 +47,7 @@ For many GNU-style applications using a `-f[no]-opt` style flag, if a particular
 ```
 
 This flag sets whether or not the help message prepends `no` to the option. For example, `-fno-foo` otherwise the help message will display `-ffoo`.
+
+## constraints
+
+If provided, an instance of `co::constrain` that evaluates the resulting `co::variable_map` for number of occurrences, argument position, and mutual inclusion/exclusion throwing an error if violated. Use of `co::constrain` is exactly the same as normal options. See [EZ Interface Options](Defining-EZ-Interface-Options#constraints) for a full description.
