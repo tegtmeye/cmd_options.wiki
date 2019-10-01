@@ -71,12 +71,12 @@ If given, it is an instance of type `co::value<T>` where `T` is the type that th
 
    // attempt to convert the argument string to an integer throwing an error if conversion fails
    co::options_group grp2{
-     co:: make_operand("my_key",co::value<int>());
+     co::make_operand("my_key",co::value<int>());
    };
 
    // discard the given argument string and always store the integer 42 in vm
    co::options_group grp3{
-     co:: make_operand("my_key",co::value<int>().implicit(42));
+     co::make_operand("my_key",co::value<int>().implicit(42));
    };
    ```
 
