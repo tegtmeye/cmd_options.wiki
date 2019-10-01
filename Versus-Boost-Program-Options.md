@@ -47,9 +47,9 @@ co::variable_map vm = co::parse_arguments(...,config_grp);
 
 // "multiple_sources.cfg" is the default
 std::string config_file = "multiple_sources.cfg";
-auto &&result = vm.lower_bound("config")'
-if(result != vm.end())
-  config_file = co::any_cast<std::string>(result->second);
+auto &&range = vm.equal_range("config");
+if(range.first != range.second) {
+  config_file = co::any_cast<std::string>((range.first)->second);
 
 // use config_file...
 ```
