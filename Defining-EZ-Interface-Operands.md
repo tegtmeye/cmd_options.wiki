@@ -121,9 +121,17 @@ If provided, an instance of `co::constrain` that evaluates the resulting `co::va
 
          assert \c must be smaller than \m
        */
-       basic_constraint<CharT> & occurrences(std::size_t n, std::size_t m);
+      basic_constraint<CharT> & occurrences(std::size_t n, std::size_t m);
 
-       const std::vector<string_type> & mutually_exclusive(void) const;
+
+       bool will_preempt(void) const;
+       /*
+         Cease parsing after processing. This overrides `occurrences`
+       */
+       basic_constraint<CharT> & preempt(bool value = true);
+
+ 
+      const std::vector<string_type> & mutually_exclusive(void) const;
 
        basic_constraint<CharT> &
        mutually_exclusive(const std::vector<string_type> &mapped_key_vec);
@@ -146,6 +154,8 @@ If provided, an instance of `co::constrain` that evaluates the resulting `co::va
    co::option_description desc2 = co::make_operand("my_key",value<int>(),
      co::constrain().occurrences(3,4)); // exactly 3 or 4 occurrencesof an integer operand
    ```
+
+   If `preempt` is set, this option or operand will be processed like usual but parsing will then cease. This is specifically useful for cases where operands can be verbs and use of a particular verb short circuits the remaining operands.
 
    Setting `mutually_exclusive` or `mutually_inclusive` to a list of the `co::variable_map` keys causes an error if those keys are present or not-present with this option in the `co::variable_map`. For example:
 
